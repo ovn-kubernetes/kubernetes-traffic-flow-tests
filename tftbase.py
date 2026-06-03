@@ -459,29 +459,37 @@ def get_udn_no_overlay_routing_managed() -> bool:
 
 
 @functools.cache
-def get_secondary_nad_subnets(topology: str, topologies: tuple[str, ...]) -> str:
+def get_secondary_nad_subnets(
+    topology: str, topologies: tuple[str, ...], families: frozenset["IpFamily"]
+) -> str:
     s = get_environ(ENV_TFT_SECONDARY_NAD_SUBNETS)
-    # Distinct pools avoid ambiguous routes when shared pods attach both networks.
-    defaults = {"layer2": "10.194.0.0/16", "layer3": "10.193.0.0/16/26"}
-    subnets = (
-        tuple(value.strip() for value in s.split(","))
-        if s
-        else tuple(defaults[value] for value in topologies)
-    )
-    if len(subnets) != len(topologies) or any(not value for value in subnets):
-        raise ValueError(
-            f"{ENV_TFT_SECONDARY_NAD_SUBNETS} must contain one subnet per topology "
-            "in the connection secondary_nad_topologies list, in the same order"
+    if s:
+        entries = tuple(value.strip() for value in s.split(","))
+        per_topology, remainder = divmod(len(entries), len(topologies))
+        if remainder or per_topology not in (1, 2) or any(not s for s in entries):
+            raise ValueError(
+                f"{ENV_TFT_SECONDARY_NAD_SUBNETS} must contain one subnet or one "
+                "IPv4/IPv6 pair per topology, in secondary_nad_topologies order"
+            )
+        start = topologies.index(topology) * per_topology
+        subnets = entries[start : start + per_topology]
+    else:
+        defaults = {
+            "layer2": ("10.194.0.0/16", "fd00:10:194::/48"),
+            "layer3": ("10.193.0.0/16/26", "fd00:10:193::/48/64"),
+        }
+        subnets = tuple(
+            subnet
+            for subnet in defaults[topology]
+            if any(family.matches(subnet) for family in families)
         )
     logger.info(
         f"env: {ENV_TFT_SECONDARY_NAD_SUBNETS}={shlex.quote(','.join(subnets))}"
     )
-    # Pair entries by input order, even when Layer 3 is listed before Layer 2.
-    subnet = subnets[topologies.index(topology)]
     # Layer 2 allocates from one shared subnet rather than per-node subnets.
     if topology == "layer2":
-        return _parse_udn_primary_subnet(subnet)[0]
-    return subnet
+        subnets = tuple(_parse_udn_primary_subnet(subnet)[0] for subnet in subnets)
+    return ",".join(subnets)
 
 
 @functools.cache
@@ -591,6 +599,32 @@ def eval_binary_opt_in(
         b = not a
 
     return a, b
+
+
+class IpFamily(Enum):
+    IPV4 = 1
+    IPV6 = 2
+    DUAL_STACK = 3
+
+    def ip_families(self) -> tuple["IpFamily", ...]:
+        if self == IpFamily.DUAL_STACK:
+            return (IpFamily.IPV4, IpFamily.IPV6)
+        return (self,)
+
+    @staticmethod
+    def is_ipv6(addr: str) -> bool:
+        return ":" in addr
+
+    def matches(self, addr: str) -> bool:
+        if self == IpFamily.IPV6:
+            return IpFamily.is_ipv6(addr)
+        return not IpFamily.is_ipv6(addr)
+
+    def pick_ip(self, ips: list[str]) -> Optional[str]:
+        for ip in ips:
+            if self.matches(ip):
+                return ip
+        return None
 
 
 class ClusterMode(Enum):
@@ -1014,6 +1048,7 @@ class TestMetadata:
     server: PodInfo
     client: PodInfo
     target_access_mode: TargetAccessMode = TargetAccessMode.IP
+    active_ip_family: IpFamily = IpFamily.IPV4
     expects_blocked: bool = False
     secondary_nad_topology: Optional[str] = None
 
@@ -1189,9 +1224,18 @@ class TftResults:
             return ""
         return f" in {repr(self.filename)}"
 
+    # IPv4 is the historic default; omit it to keep old result files stable.
+    @staticmethod
+    def _serialize_result(result: TftResult) -> dict[str, Any]:
+        data = common.dataclass_to_dict(result)
+        tft_metadata = data["flow_test"]["tft_metadata"]
+        if tft_metadata.get("active_ip_family") == IpFamily.IPV4.name:
+            del tft_metadata["active_ip_family"]
+        return data
+
     def serialize(self) -> dict[str, Any]:
         # Keep default IP access compatible with existing result JSON.
-        data = [common.dataclass_to_dict(o) for o in self]
+        data = [TftResults._serialize_result(o) for o in self]
         for item in data:
             metadata = item["flow_test"]["tft_metadata"]
             if metadata.get("target_access_mode") in (

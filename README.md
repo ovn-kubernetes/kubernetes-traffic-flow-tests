@@ -60,48 +60,49 @@ tft:
         instances: (8)
         reverse: "(9)"
         duration: "(10)"
+        ip_family: "(11)"
         server:
-          - name: "(11)"
-            persistent: "(12)"
-            sriov: "(13)"
-            default_network: "(14)"
-            secondary_network_nad: "(15)"
-            runtime_class_name: "(15a)"
+          - name: "(12)"
+            persistent: "(13)"
+            sriov: "(14)"
+            default_network: "(15)"
+            secondary_network_nad: "(16)"
+            runtime_class_name: "(16a)"
         client:
-          - name: "(16)"
-            sriov: "(17)"
-            default_network: "(18)"
-            secondary_network_nad: "(19)"
-            runtime_class_name: "(19a)"
+          - name: "(17)"
+            sriov: "(18)"
+            default_network: "(19)"
+            secondary_network_nad: "(20)"
+            runtime_class_name: "(20a)"
         plugins:
-          - name: (20)
-            test_cases: (21)
-          - name: (20)
-        secondary_network_nad: "(22)"
-        secondary_nad_topologies: [layer2, layer3] # (22a)
-        resource_name: "(23)"
-        cpu_request: "(24)"
-        cpu_limit: "(25)"
-        mem_request: "(26)"
-        mem_limit: "(27)"
+          - name: (21)
+            test_cases: (22)
+          - name: (21)
+        secondary_network_nad: "(23)"
+        secondary_nad_topologies: [layer2, layer3] # (23a)
+        resource_name: "(24)"
+        cpu_request: "(25)"
+        cpu_limit: "(26)"
+        mem_request: "(27)"
+        mem_limit: "(28)"
         egress_ip:
-          ip: "(28)"
-          node: "(29)"
-    privileged_pod: (30)
-    capabilities_pod: (31)
-    udn_primary_network: # (32)
-      name: "(33)"
-      mode: "(34)"
-      topology: "(35)"
-      transport: "(36)"
-      uplink_name: "(37)"
-      route_advertisement: # (38)
-        targetVRF: "(39)"
-        frr_configuration_selector: # (40)
-          "(41)": "(42)"
-kubeconfig: (43)
-kubeconfig_infra: (43)
-dpu_node_host_label: (44)
+          ip: "(29)"
+          node: "(30)"
+    privileged_pod: (31)
+    capabilities_pod: (32)
+    udn_primary_network: # (33)
+      name: "(34)"
+      mode: "(35)"
+      topology: "(36)"
+      transport: "(37)"
+      uplink_name: "(38)"
+      route_advertisement: # (39)
+        targetVRF: "(40)"
+        frr_configuration_selector: # (41)
+          "(42)": "(43)"
+kubeconfig: (44)
+kubeconfig_infra: (44)
+dpu_node_host_label: (45)
 ```
 
 1. "name" - This is the name of the test. Any string value to identify the test.
@@ -230,59 +231,60 @@ dpu_node_host_label: (44)
 8. "instances" - The number of instances that would be created. Default is "1"
 9. "reverse" - (Optional) Whether reverse-direction test should run when supported. Defaults to true. Currently, reverse execution is only supported for iperf-tcp. Takes in "true/false".
 10. "duration" - (Optional) Override the test duration for this connection only, in seconds. If omitted, the tft-level duration is used.
-11. "name" - The node name of the server.
-12. "persistent" - Whether to have the server pod persist after the test. Takes in "true/false"
-13. "sriov" - Whether SRIOV should be used for the server pod. Takes in "true/false"
-14. "default_network" - (Optional) The name of the default network that the sriov pod would use.
-14a. "pod_port" - (Optional) The base port for pod-type servers. Defaults to 5201. When multiple connections are configured, each connection should use a unique port to avoid service conflicts.
-14b. "host_port" - (Optional) The base port for host-backed servers. Defaults to 5301. When multiple connections are configured, each connection should use a unique port to avoid service conflicts.
-15. "secondary_network_nad" - (Optional) The secondary network NAD for the server node. Overrides the connection-level `secondary_network_nad` for the server pod. Useful when server and client require different NADs.
-15a. "runtime_class_name" - (Optional) RuntimeClass for eligible traffic pods on this server node. Overrides the test-level `runtime_class_name`. Host-network pods on this node still use the cluster default runtime.
-16. "name" - The node name of the client.
-17. "sriov" - Whether SRIOV should be used for the client pod. Takes in "true/false"
-18. "default_network" - (Optional) The name of the default network that the sriov pod would use.
-18a. "args" - (Optional) Extra command-line arguments to pass to the test tool (iperf3, simple-tcp-server-client). Supported for iperf-tcp, iperf-udp, and simple test types. Can be a string or list of strings.
-19. "secondary_network_nad" - (Optional) The secondary network NAD for the client node. Overrides the connection-level `secondary_network_nad` for the client pod. Useful when server and client require different NADs.
-19a. "runtime_class_name" - (Optional) RuntimeClass for eligible traffic pods on this client node. Overrides the test-level `runtime_class_name`. Host-network pods on this node still use the cluster default runtime.
-20. "name" - (Optional) list of plugin names
+11. "ip_family" - (Optional) The IP address family to use for this connection. Accepted values: `ipv4` (default), `ipv6`, `dual-stack`. When omitted, the connection uses IPv4, which is the same behavior as before this field existed. On a dual-stack cluster, this lets you choose which address family (or both) to exercise per-connection.
+12. "name" - The node name of the server.
+13. "persistent" - Whether to have the server pod persist after the test. Takes in "true/false"
+14. "sriov" - Whether SRIOV should be used for the server pod. Takes in "true/false"
+15. "default_network" - (Optional) The name of the default network that the sriov pod would use.
+15a. "pod_port" - (Optional) The base port for pod-type servers. Defaults to 5201. When multiple connections are configured, each connection should use a unique port to avoid service conflicts.
+15b. "host_port" - (Optional) The base port for host-backed servers. Defaults to 5301. When multiple connections are configured, each connection should use a unique port to avoid service conflicts.
+16. "secondary_network_nad" - (Optional) The secondary network NAD for the server node. Overrides the connection-level `secondary_network_nad` for the server pod. Useful when server and client require different NADs.
+16a. "runtime_class_name" - (Optional) RuntimeClass for eligible traffic pods on this server node. Overrides the test-level `runtime_class_name`. Host-network pods on this node still use the cluster default runtime.
+17. "name" - The node name of the client.
+18. "sriov" - Whether SRIOV should be used for the client pod. Takes in "true/false"
+19. "default_network" - (Optional) The name of the default network that the sriov pod would use.
+19a. "args" - (Optional) Extra command-line arguments to pass to the test tool (iperf3, simple-tcp-server-client). Supported for iperf-tcp, iperf-udp, and simple test types. Can be a string or list of strings.
+20. "secondary_network_nad" - (Optional) The secondary network NAD for the client node. Overrides the connection-level `secondary_network_nad` for the client pod. Useful when server and client require different NADs.
+20a. "runtime_class_name" - (Optional) RuntimeClass for eligible traffic pods on this client node. Overrides the test-level `runtime_class_name`. Host-network pods on this node still use the cluster default runtime.
+21. "name" - (Optional) list of plugin names
     | Name                       | Description                      |
     | -------------------------- | -------------------------------- |
     | measure_cpu                | Measure CPU Usage                |
     | measure_power              | Measure Power Usage              |
     | validate_offload           | Verify OvS Offload               |
     | ovs_doca_validate_offload  | Verify OVS-DOCA Offload          |
-21. "test_cases" - (Optional) Restrict a plugin to run only for the specified test cases. Uses the same format as the top-level `test_cases` field. By default, the plugin runs for every test case.
-22. "secondary_network_nad" - (Optional) The secondary NAD for multi-homing and MultiNetworkPolicy tests. Defaults to `tft-secondary` for tests 27-31, with topology suffixes when multiple topologies are selected. Override the base name per connection or use existing NADs per server/client. Tests 70-79 and 82-91 use their test-defined UDN/CUDN networks instead. See [Secondary NAD Tests](#secondary-nad-tests) for topology subtests, existing NADs, and network settings.
-22a. "secondary_nad_topologies" - (Optional) Connection-level list of secondary NAD topologies: `layer2` and/or `layer3`. Defaults to `[layer3]`. Entries must be unique. Server/client NAD overrides skip topology subtests. See [Secondary NAD Tests](#secondary-nad-tests).
-23. "resource_name" - (Optional) - The resource name for tests that require resource limit and requests to be set. This field is optional and will default to None if not set, but if secondary network nad is defined, traffic flow test tool will try to autopopulate resource_name based on the secondary+network_nad provided.
-24. "cpu_request" - (Optional) CPU request for server and client pods (e.g. "10m", "500m"). No CPU request is set if omitted.
-25. "cpu_limit" - (Optional) CPU limit for server and client pods (e.g. "20m", "1000m"). No CPU limit is set if omitted.
-26. "mem_request" - (Optional) Memory request for server and client pods (e.g. "50Mi", "100Mi"). No memory request is set if omitted.
-27. "mem_limit" - (Optional) Memory limit for server and client pods (e.g. "100Mi", "200Mi"). No memory limit is set if omitted.
-28. "egress_ip" - (Optional) Configures the connection to use an OVN-Kubernetes EgressIP. Only
+22. "test_cases" - (Optional) Restrict a plugin to run only for the specified test cases. Uses the same format as the top-level `test_cases` field. By default, the plugin runs for every test case.
+23. "secondary_network_nad" - (Optional) The secondary NAD for multi-homing and MultiNetworkPolicy tests. Defaults to `tft-secondary` for tests 27-31, with topology suffixes when multiple topologies are selected. Override the base name per connection or use existing NADs per server/client. Tests 70-79 and 82-91 use their test-defined UDN/CUDN networks instead. See [Secondary NAD Tests](#secondary-nad-tests) for topology subtests, existing NADs, and network settings.
+23a. "secondary_nad_topologies" - (Optional) Connection-level list of secondary NAD topologies: `layer2` and/or `layer3`. Defaults to `[layer3]`. Entries must be unique. Server/client NAD overrides skip topology subtests. See [Secondary NAD Tests](#secondary-nad-tests).
+24. "resource_name" - (Optional) - The resource name for tests that require resource limit and requests to be set. This field is optional and will default to None if not set, but if secondary network nad is defined, traffic flow test tool will try to autopopulate resource_name based on the secondary+network_nad provided.
+25. "cpu_request" - (Optional) CPU request for server and client pods (e.g. "10m", "500m"). No CPU request is set if omitted.
+26. "cpu_limit" - (Optional) CPU limit for server and client pods (e.g. "20m", "1000m"). No CPU limit is set if omitted.
+27. "mem_request" - (Optional) Memory request for server and client pods (e.g. "50Mi", "100Mi"). No memory request is set if omitted.
+28. "mem_limit" - (Optional) Memory limit for server and client pods (e.g. "100Mi", "200Mi"). No memory limit is set if omitted.
+29. "egress_ip" - (Optional) Configures the connection to use an OVN-Kubernetes EgressIP. Only
   applicable to the `POD_TO_EXTERNAL_EGRESS` (68) test case. See
   [EgressIP Tests](#egressip-tests) below.
     - "ip" - The EgressIP address to assign. Must fall within the egress node's
       `k8s.ovn.org/host-cidrs` subnets.
-29. "node" - (Optional) The node to label as `k8s.ovn.org/egress-assignable` and to assign the
+30. "node" - (Optional) The node to label as `k8s.ovn.org/egress-assignable` and to assign the
       EgressIP to. Defaults to the connection's client node if unset.
-30. "privileged_pod" - (Optional) - Whether to run test pods as privileged. Defaults to false. Can be set at test level or per-node (server/client).
-31. "capabilities_pod" - (Optional) - Linux capabilities for test pods. Format: `{"add": ["NET_ADMIN", "SYS_TIME"]}`. Can be set at test level (applies to all pods) or per-node (server/client) for fine-grained control. Per-node settings take precedence over test-level settings.
-32. "udn_primary_network" - (Optional) Test-level network configuration for primary UDN test cases. Defaults to `mode: udn`, `topology: layer3`, and `transport: overlay`.
-33. "name" - (Optional) Name of the primary UDN or CUDN. Defaults to `tft-primary`. TFT passes the name through to the generated UDN or CUDN and RouteAdvertisements resources; the user is responsible for choosing a value accepted by Kubernetes and OVN-Kubernetes.
-34. "mode" - (Optional) Field under `udn_primary_network`. Supported values are `udn` and `cudn`.
-35. "topology" - (Optional) Field under `udn_primary_network`. Supported values are `layer3` and `layer2`.
-36. "transport" - (Optional) Field under `udn_primary_network`. Supported values are `overlay` and `no-overlay`; `no-overlay` requires `mode: cudn` and `topology: layer3`.
-37. "uplink_name" - (Optional) Name of a pre-existing cluster-scoped `Uplink` for a primary CUDN. TFT references it in `CUDN.spec.uplinks` but does not create, modify, or delete it.
-38. "route_advertisement" - (Optional) RouteAdvertisements configuration for an unmanaged no-overlay primary CUDN. When specified, `frr_configuration_selector` is required and must not be empty.
-39. "targetVRF" - (Optional) Value copied to `RouteAdvertisements.spec.targetVRF`. TFT accepts any non-empty value, but it must be `auto`, `default`, or the name of a VRF configured on a router in the selected `FRRConfiguration`. If omitted, TFT omits the field and preserves the API's existing behavior.
-40. "frr_configuration_selector" - Required under `route_advertisement`. Map copied to `RouteAdvertisements.spec.frrConfigurationSelector.matchLabels` to select the base `FRRConfiguration`.
-41. selector label key - A Kubernetes label key under `frr_configuration_selector`.
-42. selector label value - A Kubernetes label value under `frr_configuration_selector`. Empty string values are supported.
-43. "kubeconfig", "kubeconfig_infra": if set to non-empty strings, then these are the KUBECONFIG
+31. "privileged_pod" - (Optional) - Whether to run test pods as privileged. Defaults to false. Can be set at test level or per-node (server/client).
+32. "capabilities_pod" - (Optional) - Linux capabilities for test pods. Format: `{"add": ["NET_ADMIN", "SYS_TIME"]}`. Can be set at test level (applies to all pods) or per-node (server/client) for fine-grained control. Per-node settings take precedence over test-level settings.
+33. "udn_primary_network" - (Optional) Test-level network configuration for primary UDN test cases. Defaults to `mode: udn`, `topology: layer3`, and `transport: overlay`.
+34. "name" - (Optional) Name of the primary UDN or CUDN. Defaults to `tft-primary`. TFT passes the name through to the generated UDN or CUDN and RouteAdvertisements resources; the user is responsible for choosing a value accepted by Kubernetes and OVN-Kubernetes.
+35. "mode" - (Optional) Field under `udn_primary_network`. Supported values are `udn` and `cudn`.
+36. "topology" - (Optional) Field under `udn_primary_network`. Supported values are `layer3` and `layer2`.
+37. "transport" - (Optional) Field under `udn_primary_network`. Supported values are `overlay` and `no-overlay`; `no-overlay` requires `mode: cudn` and `topology: layer3`.
+38. "uplink_name" - (Optional) Name of a pre-existing cluster-scoped `Uplink` for a primary CUDN. TFT references it in `CUDN.spec.uplinks` but does not create, modify, or delete it.
+39. "route_advertisement" - (Optional) RouteAdvertisements configuration for an unmanaged no-overlay primary CUDN. When specified, `frr_configuration_selector` is required and must not be empty.
+40. "targetVRF" - (Optional) Value copied to `RouteAdvertisements.spec.targetVRF`. TFT accepts any non-empty value, but it must be `auto`, `default`, or the name of a VRF configured on a router in the selected `FRRConfiguration`. If omitted, TFT omits the field and preserves the API's existing behavior.
+41. "frr_configuration_selector" - Required under `route_advertisement`. Map copied to `RouteAdvertisements.spec.frrConfigurationSelector.matchLabels` to select the base `FRRConfiguration`.
+42. selector label key - A Kubernetes label key under `frr_configuration_selector`.
+43. selector label value - A Kubernetes label value under `frr_configuration_selector`. Empty string values are supported.
+44. "kubeconfig", "kubeconfig_infra": if set to non-empty strings, then these are the KUBECONFIG
   files. "kubeconfig_infra" must be set for DPU cluster mode. If both are empty, the configs
   are detected based on the files we find at /root/kubeconfig.*.
-44. "dpu_node_host_label": (Required for DPU mode) The label on DPU nodes that identifies
+45. "dpu_node_host_label": (Required for DPU mode) The label on DPU nodes that identifies
   which host worker node they belong to. For NVIDIA DPUs, use `provisioning.dpu.nvidia.com/host`.
 
 ### Selecting test cases per connection
@@ -464,8 +466,8 @@ list. For example, add this field to a connection in the TFT YAML:
 secondary_nad_topologies: [layer2, layer3]
 ```
 
-This runs each of these cases twice per instance and direction. Plugins
-configured for the case run separately for every topology subtest. Logs and
+This runs each of these cases twice per instance, direction, and IP family.
+Plugins configured for the case run separately for every topology subtest. Logs and
 result metadata identify the topology when multiple topologies are selected,
 without changing the case name or ID. Single-topology runs keep the original
 printed output, with no topology suffix in test labels or extra topology field
@@ -502,11 +504,10 @@ Referenced endpoint NADs must already exist. A missing NAD causes a failure
 during resource lookup or pod network setup; TFT does not create it or perform
 a dedicated upfront check of both endpoint NADs.
 
-`TFT_SECONDARY_NAD_SUBNETS` remains an environment variable containing a
-comma-separated list parallel to each connection's `secondary_nad_topologies`:
-supply one subnet for each topology, in the same order. Topologies must be
-unique, and explicit subnet and topology lists must have the same number of
-entries. For example:
+`TFT_SECONDARY_NAD_SUBNETS` accepts a comma-separated list in
+`secondary_nad_topologies` order. Supply one subnet per topology for
+single-stack networks, or an adjacent IPv4 and IPv6 pair per topology for
+dual-stack networks. For example:
 
 ```yaml
 secondary_nad_topologies: [layer2, layer3]
@@ -517,11 +518,12 @@ export TFT_SECONDARY_NAD_SUBNETS=10.194.0.0/16,10.193.0.0/16/26
 ```
 
 This assigns `10.194.0.0/16` to Layer 2 and `10.193.0.0/16/26` to Layer 3.
-When the subnet variable is unset, these are the per-topology defaults,
-regardless of topology order. Because an explicit subnet list is global, it
-must match the topology count and order for every connection that creates
-secondary NADs. Leave it unset to use independent defaults for connections
-with different topology lists. Use non-overlapping subnets so shared
+When the subnet variable is unset, these are the IPv4 defaults. The IPv6
+defaults are `fd00:10:194::/48` for Layer 2 and `fd00:10:193::/48/64` for
+Layer 3. TFT uses the families requested by the connections that share the
+generated NAD. Because an explicit subnet list is global, it must match the
+topology count and order for every connection that creates a secondary NAD.
+Use non-overlapping subnets so shared
 pre-provisioned pods can route traffic to the intended network. Layer 2 omits
 any per-node host-subnet prefix. MTU defaults to `1500`, overridable via
 `TFT_SECONDARY_NAD_MTU`.
@@ -882,9 +884,9 @@ match. The `EgressIP` resource and the egress node's labels are removed during c
      tests. Defaults to `false`; when `true`, ClusterIP and LoadBalancer tests run both
      `IP` and `SERVICE_NAME`, while NodePort tests also include their respective node IP
      mode (`CLIENT_NODE_IP` or `SERVER_NODE_IP`).
-- `TFT_SECONDARY_NAD_SUBNETS` comma-separated subnets, one per topology in
-     each connection's `secondary_nad_topologies` list, in the same order.
-     Defaults to `10.194.0.0/16` for Layer 2 and `10.193.0.0/16/26` for Layer 3. Use non-overlapping subnets.
+- `TFT_SECONDARY_NAD_SUBNETS` comma-separated subnets or subnet pairs in
+     `secondary_nad_topologies` order. See [Secondary NAD Tests](#secondary-nad-tests)
+     for defaults and configuration details.
 - `TFT_EXISTING_PRIMARY_CUDN` names a user-provided CUDN for primary CUDN tests only and does
      not affect secondary CUDN tests. When set, TFT creates or reuses `{namespace}-udn`,
      applies the CUDN's namespace selector `matchLabels` to it, and leaves the CUDN unchanged.
