@@ -207,12 +207,14 @@ dpu_node_host_label: (44)
     | 101 | UDN_PRIMARY_POD_TO_NODE_PORT_SERVER_TO_POD_DIFF_NODE |
 
     NodePort test names containing `NODE_PORT_TO` without a node qualifier
-    (cases 9-12, 21-24, and 41-42) use the configured client node's InternalIP
-    and the allocated NodePort by default. Names containing `NODE_PORT_SERVER_TO`
-    (cases 92-101) use the server node's InternalIP and the allocated NodePort
-    by default. `SAME_NODE` and `DIFF_NODE` describe the placement of the client
-    and server endpoints. `TFT_DEFAULT_TARGET_ACCESS_MODE` does not affect
-    NodePort tests.
+    (cases 9-12, 21-24, and 41-42) target the configured client node. Names
+    containing `NODE_PORT_SERVER_TO` (cases 92-101) target the server node.
+    Both use the allocated NodePort and default to the target node's `InternalIP`.
+    When the primary UDN or CUDN has a configured uplink, including a CUDN
+    selected through `TFT_EXISTING_PRIMARY_CUDN`, TFT uses the target node's
+    address from `UplinkState` that matches the server pod's IP family.
+    `SAME_NODE` and `DIFF_NODE` describe the placement of the client and server
+    endpoints. `TFT_DEFAULT_TARGET_ACCESS_MODE` does not affect NodePort tests.
 
 4. "duration" - The duration that each individual test will run for.
 5. "pre_provision" - (Optional) Whether to pre-provision all pods and services once before the test run begins, rather than creating and tearing them down per test case. Defaults to false. Takes in "true/false".
