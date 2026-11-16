@@ -238,6 +238,10 @@ dpu_node_host_label: (45)
     `ipv6` on IPv6-only clusters. A Service's `PreferDualStack` policy allows
     single-stack allocation, but does not change the requested test families.
 
+    UDN tests also require UDN subnets in each requested family; `ip_family`
+    does not change their IPv4-only defaults. See the IPv6 configuration and
+    secondary-network limitations under [UDN Tests](#udn-user-defined-network-tests).
+
     Address selection never substitutes another family. If a literal target
     has no address in the requested family, lookup aborts the run and completed
     results from that test set are not written. HTTP and iperf DNS requests
@@ -578,6 +582,19 @@ server instead. It follows the same attachment and ownership rules as
 `TFT_EXISTING_PRIMARY_CUDN`; the second subnet setting is ignored. The two
 CUDNs must differ, and each selector must exclude the other test namespace.
 These cases always expect blocked traffic, so the networks must be isolated.
+
+For IPv6 primary UDN tests, set `TFT_UDN_PRIMARY_CIDR` to an IPv6 subnet with
+an explicit host subnet length, for example `fd00:15:1::/48/64`. For dual-stack
+primary UDN tests, configure both families, for example
+`15.1.0.0/16/24,fd00:15:1::/48/64`. The cluster and network must support the
+requested families. Omitting the IPv6 host subnet length uses the IPv4 default
+of `24`, which is invalid for this IPv6 subnet.
+
+Each secondary UDN/CUDN CIDR variable currently accepts one CIDR, not a
+comma-separated dual-stack list. Secondary Layer2 and Localnet tests can use
+an IPv6 CIDR when the network supports it. Secondary Layer3 setup currently
+hardcodes a host subnet length of `24`, so IPv6 secondary Layer3 UDN/CUDN
+tests are not supported.
 
 Secondary Layer2 and Localnet IPAM modes can be passed through with the corresponding environment variables listed below. TFT does not validate their values. When a variable is unset, TFT omits `ipam` from that UDN/CUDN. TFT includes `subnets` only when the mode is unset or `Enabled`, as required by the OVN-Kubernetes API.
 
