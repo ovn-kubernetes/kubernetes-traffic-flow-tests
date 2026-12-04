@@ -352,6 +352,7 @@ class Task(ABC):
         return self.ts.test_case_id.info.get_namespace(
             self.ts.cfg_descr.get_tft().namespace,
             self.task_role,
+            udn_namespace=self.ts.cfg_descr.get_tft().udn_namespace,
         )
 
     @property
@@ -427,7 +428,10 @@ class Task(ABC):
         base_namespace = tft.namespace
         return any(
             tc.info.uses_secondary_network_pod
-            and tc.info.get_namespace(base_namespace, self.task_role) == namespace
+            and tc.info.get_namespace(
+                base_namespace, self.task_role, udn_namespace=tft.udn_namespace
+            )
+            == namespace
             for tc in tft.get_all_conn_test_cases()
         )
 
@@ -458,8 +462,7 @@ class Task(ABC):
         Other pods receive only their effective NAD, or none.
         """
         if (
-            self.get_namespace()
-            == tftbase.get_udn_namespace(self.ts.cfg_descr.get_tft().namespace)
+            self.get_namespace() == self.ts.cfg_descr.get_tft().udn_namespace
             and self._shares_pre_provisioned_secondary_pod()
         ):
             namespace = self.get_namespace()

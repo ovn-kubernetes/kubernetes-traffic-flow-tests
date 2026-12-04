@@ -1352,11 +1352,19 @@ class TestCaseTypInfo:
             )
         raise ValueError(f"Invalid task role {task_role}")
 
-    def get_namespace(self, base_namespace: str, task_role: TaskRole) -> str:
-        if self.uses_primary_udn(task_role):
-            return get_udn_namespace(base_namespace)
-        if self.test_case_type.is_udn_secondary:
-            return get_udn_namespace(base_namespace)
+    def get_namespace(
+        self,
+        base_namespace: str,
+        task_role: TaskRole,
+        *,
+        udn_namespace: Optional[str] = None,
+    ) -> str:
+        if self.uses_primary_udn(task_role) or self.test_case_type.is_udn_secondary:
+            return (
+                udn_namespace
+                if udn_namespace is not None
+                else get_udn_namespace(base_namespace)
+            )
         return base_namespace
 
     def get_server_pod_type(self, pod_type: PodType) -> PodType:

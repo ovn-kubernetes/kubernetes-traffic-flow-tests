@@ -279,8 +279,8 @@ class TaskValidateOffload(PluginTask):
             self._initialize_dpu_pod()
 
     def _ensure_dpu_namespaces(self) -> None:
-        base_namespace = self.ts.cfg_descr.get_tft().namespace
-        namespaces = (base_namespace, tftbase.get_udn_namespace(base_namespace))
+        tft = self.ts.cfg_descr.get_tft()
+        namespaces = (tft.namespace, tft.udn_namespace)
         for namespace in namespaces:
             if (
                 self.tc.client_infra.oc_get(
