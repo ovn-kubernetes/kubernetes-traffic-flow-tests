@@ -235,7 +235,7 @@ class TrafficFlowTests:
         if not needs_primary and not secondary_networks:
             return
 
-        udn_ns = tftbase.get_udn_namespace(tft.namespace)
+        udn_ns = tft.udn_namespace
         client = cfg_descr.tc.client_tenant
         existing_primary_cudn = (
             tftbase.get_existing_primary_cudn() if needs_primary else None
@@ -471,9 +471,9 @@ class TrafficFlowTests:
         if force_cleanup:
             namespaces = [namespace]
             if self._udn_setup_done:
-                namespaces.append(tftbase.get_udn_namespace(namespace))
+                namespaces.append(cfg_descr.get_tft().udn_namespace)
         elif cfg_descr.get_test_case().is_udn:
-            namespaces = [tftbase.get_udn_namespace(namespace)]
+            namespaces = [cfg_descr.get_tft().udn_namespace]
         else:
             namespaces = [namespace]
         for ns in namespaces:
@@ -544,7 +544,7 @@ class TrafficFlowTests:
 
     def _cleanup_stale_udn(self, cfg_descr: ConfigDescriptor) -> None:
         tft = cfg_descr.get_tft()
-        udn_ns = tftbase.get_udn_namespace(tft.namespace)
+        udn_ns = tft.udn_namespace
         client = cfg_descr.tc.client_tenant
         if client.oc_get(f"namespace/{udn_ns}", may_fail=True) is None:
             self._cleanup_udn_resources(cfg_descr, None, delete_namespace=False)
@@ -569,7 +569,7 @@ class TrafficFlowTests:
                 self._cleanup_secondary_nad(cfg_descr)
 
             if self._udn_setup_done:
-                udn_ns = tftbase.get_udn_namespace(namespace)
+                udn_ns = cfg_descr.get_tft().udn_namespace
                 client.oc("delete pods -l tft-tests", namespace=udn_ns)
                 client.oc("delete services -l tft-tests", namespace=udn_ns)
 
@@ -621,7 +621,7 @@ class TrafficFlowTests:
             if connection_mode == ConnectionMode.LOAD_BALANCER:
                 lb_namespaces = [namespace]
                 if cfg_descr.get_test_case().is_udn and self._udn_setup_done:
-                    lb_namespaces.append(tftbase.get_udn_namespace(namespace))
+                    lb_namespaces.append(cfg_descr.get_tft().udn_namespace)
                 for ns in lb_namespaces:
                     logger.info(f"Cleaning LoadBalancer services in namespace {ns}")
                     client.oc(

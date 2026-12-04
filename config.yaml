@@ -4,6 +4,7 @@
 tft:
   - name: "Test 1"
     namespace: "default"
+    # "udn_namespace": namespace for UDN tests. Defaults to "{namespace}-udn".
     # "test_cases" can be specified individually i.e "1,2,3,6" or as a range
     # i.e. "1-9,15-19" or using the pretty names.
     test_cases: "1"

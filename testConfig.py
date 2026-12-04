@@ -843,6 +843,7 @@ class ConfUdnNetwork(StructParseBase):
 @dataclass(frozen=True, kw_only=True)
 class ConfTest(StructParseBaseNamed):
     namespace: str
+    udn_namespace: str
     test_cases: tuple[TestCaseType, ...]
     duration: int
     pre_provision: bool
@@ -874,6 +875,7 @@ class ConfTest(StructParseBaseNamed):
         return {
             **super().serialize(),
             "namespace": self.namespace,
+            "udn_namespace": self.udn_namespace,
             "test_cases": [t.name for t in self.test_cases],
             "duration": self.duration,
             "pre_provision": self.pre_provision,
@@ -898,6 +900,11 @@ class ConfTest(StructParseBaseNamed):
             namespace = common.structparse_pop_str(
                 varg.for_key("namespace"),
                 default="default",
+            )
+
+            udn_namespace = common.structparse_pop_str(
+                varg.for_key("udn_namespace"),
+                default=f"{namespace}-udn",
             )
 
             test_cases = common.structparse_pop_obj(
@@ -968,6 +975,7 @@ class ConfTest(StructParseBaseNamed):
             yamlpath=pctx.yamlpath,
             name=name,
             namespace=namespace,
+            udn_namespace=udn_namespace,
             test_cases=tuple(test_cases),
             duration=duration,
             pre_provision=pre_provision,
