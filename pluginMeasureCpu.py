@@ -174,7 +174,7 @@ class TaskMeasureCPU(PluginTask):
                     result = rdict
                 else:
                     success = False
-                    msg = 'Output of "{cmd}" contains unexpected data: {r.debug_msg()}'
+                    msg = f'Output of "{cmd}" contains unexpected data: {r.debug_msg()}'
 
             if success and self.plugin.idle_threshold is not None:
                 p_idle = result["percent_idle"]
