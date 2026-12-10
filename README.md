@@ -599,6 +599,23 @@ plugins:
     test_cases: [POD_TO_POD_DIFF_NODE]
 ```
 
+## CPU Measurement Plugin
+
+The `measure_cpu` plugin measures CPU usage on the configured server and client
+nodes. In DPU mode, it measures their paired DPUs. It accepts an optional
+`idle_threshold`, a minimum CPU idle percentage between `0` and `100`
+(including fractional values). Configure it in a connection's plugin list:
+
+```yaml
+plugins:
+  - name: measure_cpu
+    idle_threshold: 90
+```
+
+Validation fails if the aggregate CPU idle percentage reported by `mpstat`
+on either measured node is below the threshold. A value equal to the threshold
+passes. Omitting `idle_threshold` keeps CPU measurement informational.
+
 ## DPU Mode
 
 When running with a DPU (Data Processing Unit) cluster, the offload validation plugins
