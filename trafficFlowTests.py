@@ -465,6 +465,7 @@ class TrafficFlowTests:
 
     def _setup_secondary_nad(self, cfg_descr: ConfigDescriptor) -> None:
         tft = cfg_descr.get_tft()
+        networks: dict[str, tuple[str, tuple[str, ...], set[tftbase.IpFamily]]] = {}
         for connection_descr in cfg_descr.describe_all_connections():
             conn = connection_descr.get_connection()
             test_cases = conn.get_conn_test_cases()
@@ -499,48 +500,54 @@ class TrafficFlowTests:
                 if topology is not None
             }
             for nad, topology in nad_topologies.items():
-                namespace, nad_name = nad.split("/", 1)
-                client = cfg_descr.tc.client_tenant
-
-                existing = client.oc_get(
-                    f"network-attachment-definition/{nad_name}",
-                    namespace=namespace,
-                    may_fail=True,
+                _, _, families = networks.setdefault(
+                    nad, (topology, conn.secondary_nad_topologies, set())
                 )
-                if existing is not None:
-                    continue
+                families.update(conn.ip_family.ip_families())
 
-                logger.info(f"Creating secondary NAD {nad} in namespace {namespace}")
+        for nad, (topology, topologies, families) in networks.items():
+            namespace, nad_name = nad.split("/", 1)
+            client = cfg_descr.tc.client_tenant
 
-                resource_names = {c.resource_name for c in tft.connections}
-                resource_name = (
-                    resource_names.pop()
-                    if len(resource_names) == 1 and None not in resource_names
-                    else None
-                )
+            existing = client.oc_get(
+                f"network-attachment-definition/{nad_name}",
+                namespace=namespace,
+                may_fail=True,
+            )
+            if existing is not None:
+                continue
 
-                _j = json.dumps
-                in_template = tftbase.get_manifest("secondary-nad.yaml.j2")
-                out_yaml = tftbase.get_manifest_renderpath("secondary-nad.yaml")
-                kjinja2.render_file(
-                    in_template,
-                    {
-                        "nad_name": _j(nad_name),
-                        "name_space": _j(namespace),
-                        "net_attach_def_name": _j(nad),
-                        "subnets": _j(
-                            tftbase.get_secondary_nad_subnets(
-                                topology, conn.secondary_nad_topologies
-                            )
-                        ),
-                        "mtu": tftbase.get_secondary_nad_mtu(),
-                        "topology": _j(topology),
-                        "has_resource_name": resource_name is not None,
-                        "resource_name": _j(resource_name or ""),
-                    },
-                    out_file=out_yaml,
-                )
-                client.oc(f"apply -f {out_yaml}", die_on_error=True)
+            logger.info(f"Creating secondary NAD {nad} in namespace {namespace}")
+
+            resource_names = {c.resource_name for c in tft.connections}
+            resource_name = (
+                resource_names.pop()
+                if len(resource_names) == 1 and None not in resource_names
+                else None
+            )
+
+            _j = json.dumps
+            in_template = tftbase.get_manifest("secondary-nad.yaml.j2")
+            out_yaml = tftbase.get_manifest_renderpath("secondary-nad.yaml")
+            kjinja2.render_file(
+                in_template,
+                {
+                    "nad_name": _j(nad_name),
+                    "name_space": _j(namespace),
+                    "net_attach_def_name": _j(nad),
+                    "subnets": _j(
+                        tftbase.get_secondary_nad_subnets(
+                            topology, topologies, frozenset(families)
+                        )
+                    ),
+                    "mtu": tftbase.get_secondary_nad_mtu(),
+                    "topology": _j(topology),
+                    "has_resource_name": resource_name is not None,
+                    "resource_name": _j(resource_name or ""),
+                },
+                out_file=out_yaml,
+            )
+            client.oc(f"apply -f {out_yaml}", die_on_error=True)
 
     def _cleanup_secondary_nad(self, cfg_descr: ConfigDescriptor) -> None:
         tft = cfg_descr.get_tft()
@@ -770,6 +777,7 @@ class TrafficFlowTests:
         target_access_mode: tftbase.TargetAccessMode,
         reverse: bool = False,
         secondary_nad_topology: str | None = None,
+        active_ip_family: tftbase.IpFamily = tftbase.IpFamily.IPV4,
     ) -> TftResult:
         connection = cfg_descr.get_connection()
 
@@ -783,6 +791,7 @@ class TrafficFlowTests:
             reverse=reverse,
             target_access_mode=target_access_mode,
             secondary_nad_topology=secondary_nad_topology,
+            active_ip_family=active_ip_family,
         )
         s, c = connection.test_type_handler.create_server_client(ts)
         logger.info(
@@ -878,31 +887,35 @@ class TrafficFlowTests:
             target_access_modes = tftbase.get_target_access_modes(
                 cfg_descr2.get_test_case().info.connection_mode
             )
-            for instance_index in range(connection.instances):
-                # The full runner gives each topology fresh plugin tasks and cleanup.
-                for topology in connection.get_secondary_nad_topologies(
-                    cfg_descr2.get_test_case()
-                ):
-                    for target_access_mode in target_access_modes:
-                        tft_results.append(
-                            self._run_test_case_instance(
-                                cfg_descr2,
-                                instance_index=instance_index,
-                                target_access_mode=target_access_mode,
-                                secondary_nad_topology=topology,
-                            )
-                        )
-                        if connection.test_type_handler.can_run_reverse(connection):
+            # Each family gets its own settings and result, including reverse runs.
+            for active_family in connection.ip_family.ip_families():
+                for instance_index in range(connection.instances):
+                    # The full runner gives each topology fresh plugin tasks and cleanup.
+                    for topology in connection.get_secondary_nad_topologies(
+                        cfg_descr2.get_test_case()
+                    ):
+                        for target_access_mode in target_access_modes:
                             tft_results.append(
                                 self._run_test_case_instance(
                                     cfg_descr2,
                                     instance_index=instance_index,
-                                    reverse=True,
                                     target_access_mode=target_access_mode,
                                     secondary_nad_topology=topology,
+                                    active_ip_family=active_family,
                                 )
                             )
-                    self._cleanup_previous_testspace(cfg_descr2)
+                            if connection.test_type_handler.can_run_reverse(connection):
+                                tft_results.append(
+                                    self._run_test_case_instance(
+                                        cfg_descr2,
+                                        instance_index=instance_index,
+                                        reverse=True,
+                                        target_access_mode=target_access_mode,
+                                        secondary_nad_topology=topology,
+                                        active_ip_family=active_family,
+                                    )
+                                )
+                        self._cleanup_previous_testspace(cfg_descr2)
         return tft_results
 
     def _run_test_cases(self, cfg_descr: ConfigDescriptor) -> TftResults:
