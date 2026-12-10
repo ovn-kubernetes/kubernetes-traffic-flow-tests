@@ -328,6 +328,8 @@ class ConfPlugin(_ConfBaseConnectionItem):
         result = super().serialize()
         if isinstance(self.plugin, PluginValidateOffload):
             result["vf_rep_traffic_threshold"] = self.plugin.vf_rep_traffic_threshold
+            if self.plugin.node is not None:
+                result["node"] = self.plugin.node
         if isinstance(self.plugin, PluginMeasureCpu):
             if self.plugin.idle_threshold is not None:
                 result["idle_threshold"] = self.plugin.idle_threshold
@@ -363,7 +365,13 @@ class ConfPlugin(_ConfBaseConnectionItem):
                         check=lambda val: val > 0,
                         description="positive packet threshold for VF representor traffic",
                     )
-                    plugin = type(plugin)(vf_rep_traffic_threshold=threshold)
+                    node = common.structparse_pop_str(
+                        varg.for_key("node"),
+                        default=None,
+                        empty_as_default=False,
+                        check=lambda val: val in ("client", "server"),
+                    )
+                    plugin = type(plugin)(vf_rep_traffic_threshold=threshold, node=node)
                 if isinstance(plugin, PluginMeasureCpu):
                     idle_threshold = common.structparse_pop_float(
                         varg.for_key("idle_threshold"),
