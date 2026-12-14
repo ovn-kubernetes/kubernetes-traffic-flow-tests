@@ -79,7 +79,10 @@ class SimpleClient(task.ClientTask):
 
             return FlowTestOutput(
                 success=r.success,
-                tft_metadata=self.ts.get_test_metadata(),
+                tft_metadata=self.ts.get_test_metadata(
+                    client_pod_name=self.pod_name,
+                    server_pod_name=self.server.pod_name,
+                ),
                 command=cmd,
                 result={
                     "result": common.dataclass_to_dict(r),

@@ -140,7 +140,10 @@ class NetPerfClient(task.ClientTask):
 
             return FlowTestOutput(
                 success=success_result,
-                tft_metadata=self.ts.get_test_metadata(),
+                tft_metadata=self.ts.get_test_metadata(
+                    client_pod_name=self.pod_name,
+                    server_pod_name=self.server.pod_name,
+                ),
                 command=cmd,
                 result=parsed_data,
                 bitrate_gbps=bitrate_gbps,

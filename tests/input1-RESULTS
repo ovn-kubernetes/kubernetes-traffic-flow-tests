@@ -15,15 +15,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 10.131.1.179 -p 5201 --json -t 10",
         "result": {
@@ -441,15 +444,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 10.131.1.179 -p 5201 --json -t 10 -R",
         "result": {
@@ -807,15 +813,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 10.129.2.18 -p 5201 --json -t 10",
         "result": {
@@ -1233,15 +1242,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 10.129.2.18 -p 5201 --json -t 10 -R",
         "result": {
@@ -1599,15 +1611,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.76.3 -p 5201 --json -t 10",
         "result": {
@@ -2025,15 +2040,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.76.3 -p 5201 --json -t 10 -R",
         "result": {
@@ -2391,15 +2409,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.243.134 -p 5201 --json -t 10",
         "result": {
@@ -2817,15 +2838,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.243.134 -p 5201 --json -t 10 -R",
         "result": {
@@ -3183,15 +3207,18 @@
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.74.186 -p 5201 --json -t 10",
         "result": {
@@ -3609,15 +3636,18 @@
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.74.186 -p 5201 --json -t 10 -R",
         "result": {
@@ -3975,15 +4005,18 @@
             "name": "worker-241",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.139.14 -p 5201 --json -t 10",
         "result": {
@@ -4401,15 +4434,18 @@
             "name": "worker-241",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.139.14 -p 5201 --json -t 10 -R",
         "result": {
@@ -4767,15 +4803,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.32.96 -p 5201 --json -t 10",
         "result": {
@@ -5193,15 +5232,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.32.96 -p 5201 --json -t 10 -R",
         "result": {
@@ -5559,15 +5601,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.51.52 -p 5201 --json -t 10",
         "result": {
@@ -5985,15 +6030,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.51.52 -p 5201 --json -t 10 -R",
         "result": {
@@ -6351,15 +6399,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.87.166 -p 5201 --json -t 10",
         "result": {
@@ -6777,15 +6828,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.87.166 -p 5201 --json -t 10 -R",
         "result": {
@@ -7143,15 +7197,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.250.34 -p 5201 --json -t 10",
         "result": {
@@ -7569,15 +7626,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 172.30.250.34 -p 5201 --json -t 10 -R",
         "result": {
@@ -7935,15 +7995,18 @@
             "name": "ovn-worker2",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "ovn-worker2",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 172.18.0.3 -p 5201 --json -t 10",
         "result": {
@@ -8361,15 +8424,18 @@
             "name": "ovn-worker2",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "ovn-worker2",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 172.18.0.3 -p 5201 --json -t 10 -R",
         "result": {
@@ -8727,15 +8793,18 @@
             "name": "ovn-worker",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "ovn-worker2",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 172.18.0.7 -p 5201 --json -t 10",
         "result": {
@@ -9153,15 +9222,18 @@
             "name": "ovn-worker",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "ovn-worker2",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 172.18.0.7 -p 5201 --json -t 10 -R",
         "result": {
@@ -9519,15 +9591,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.108.164 -p 5201 --json -t 10",
         "result": {
@@ -9945,15 +10020,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.108.164 -p 5201 --json -t 10 -R",
         "result": {
@@ -10311,15 +10389,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.85.71 -p 5201 --json -t 10",
         "result": {
@@ -10737,15 +10818,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.85.71 -p 5201 --json -t 10 -R",
         "result": {
@@ -11103,15 +11187,18 @@
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.16.61 -p 5201 --json -t 10",
         "result": {
@@ -11529,15 +11616,18 @@
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.16.61 -p 5201 --json -t 10 -R",
         "result": {
@@ -11895,15 +11985,18 @@
             "name": "worker-241",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.148.98 -p 5201 --json -t 10",
         "result": {
@@ -12321,15 +12414,18 @@
             "name": "worker-241",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.148.98 -p 5201 --json -t 10 -R",
         "result": {
@@ -12687,15 +12783,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.187.145 -p 5201 --json -t 10",
         "result": {
@@ -13113,15 +13212,18 @@
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.187.145 -p 5201 --json -t 10 -R",
         "result": {
@@ -13479,15 +13581,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.13.191 -p 5201 --json -t 10",
         "result": {
@@ -13905,15 +14010,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.13.191 -p 5201 --json -t 10 -R",
         "result": {
@@ -14271,15 +14379,18 @@
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.206.242 -p 5201 --json -t 10",
         "result": {
@@ -14697,15 +14808,18 @@
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.206.242 -p 5201 --json -t 10 -R",
         "result": {
@@ -15063,15 +15177,18 @@
             "name": "worker-241",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.99.196 -p 5201 --json -t 10",
         "result": {
@@ -15489,15 +15606,18 @@
             "name": "worker-241",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 172.30.99.196 -p 5201 --json -t 10 -R",
         "result": {
@@ -15855,15 +15975,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 10.88.0.5 -p 5201 --json -t 10",
         "result": {
@@ -16281,15 +16404,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t sriov-pod-worker-242-client-5201 -- iperf3 -c 10.88.0.5 -p 5201 --json -t 10 -R",
         "result": {
@@ -16647,15 +16773,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t host-pod-worker-242-client-5201 -- iperf3 -c 10.88.0.6 -p 5201 --json -t 10",
         "result": {
@@ -17073,15 +17202,18 @@
             "name": "worker-241",
             "pod_type": "SRIOV",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-242",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": " exec -t host-pod-worker-242-client-5201 -- iperf3 -c 10.88.0.6 -p 5201 --json -t 10 -R",
         "result": {
@@ -17439,15 +17571,18 @@
             "name": "nd-sjc6w-ss-03.nd-sjc6w.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-sjc6w-br2-007-b.nd-sjc6w.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.192.10.40 -p 5201 --json -t 1",
         "result": {
@@ -17604,15 +17739,18 @@
             "name": "nd-sjc6w-ss-03.nd-sjc6w.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-sjc6w-br2-007-b.nd-sjc6w.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.192.10.40 -p 5201 --json -t 1 -R",
         "result": {
@@ -17763,15 +17901,18 @@
             "name": "worker-242",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-243",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": true
+          "expects_blocked": true,
+          "num_instances": 1
         },
         "command": "exec -t normal-pod-worker-243-client-5201 -- iperf3 -c 10.131.1.50 -p 5201 --json -t 10",
         "result": {},
@@ -17803,15 +17944,18 @@
             "name": "worker-242",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-243",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": true
+          "expects_blocked": true,
+          "num_instances": 1
         },
         "command": "exec -t normal-pod-worker-243-client-5201 -- iperf3 -c 10.131.1.50 -p 5201 --json -t 10",
         "result": {},
@@ -17843,15 +17987,18 @@
             "name": "worker-242",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 1
+            "index": 1,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-243",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 1
+            "index": 1,
+            "pod_name": ""
           },
-          "expects_blocked": true
+          "expects_blocked": true,
+          "num_instances": 1
         },
         "command": "exec -t normal-pod-worker-243-client-5201 -- iperf3 -c 10.131.1.50 -p 5201 --json -t 10",
         "result": {},
@@ -17883,15 +18030,18 @@
             "name": "worker-242",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "worker-243",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "exec -t normal-pod-worker-243-client-5201 -- iperf3 -c 10.131.1.50 -p 5201 --json -t 10",
         "result": {
@@ -17939,15 +18089,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 172.20.0.33 -p 5201 --json -t 5",
         "result": {
@@ -18220,15 +18373,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.192.4.11 -p 5201 --json -t 5",
         "result": {
@@ -18501,15 +18657,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": true
+          "expects_blocked": true,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.192.4.54 -p 5201 --json -t 10 --connect-timeout 5000",
         "result": {},
@@ -18541,15 +18700,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.192.4.57 -p 5201 --json -t 10",
         "result": {
@@ -18967,15 +19129,18 @@
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -19161,15 +19326,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -19355,15 +19523,18 @@
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -19549,15 +19720,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -19743,15 +19917,18 @@
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -19937,15 +20114,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "NORMAL",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -20131,15 +20311,18 @@
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {
@@ -20325,15 +20508,18 @@
             "name": "nd-zrsjc6pp-cs-01.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
           "client": {
             "name": "nd-zrsjc6pp-br2-001-a.nd-zrsjc6pp.nvmetal.net",
             "pod_type": "HOSTBACKED",
             "is_tenant": true,
-            "index": 0
+            "index": 0,
+            "pod_name": ""
           },
-          "expects_blocked": false
+          "expects_blocked": false,
+          "num_instances": 1
         },
         "command": "iperf3 -c 10.1.128.96 -p 5201 --json -t 2",
         "result": {

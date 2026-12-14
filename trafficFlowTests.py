@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright The OVN-Kubernetes Contributors
 # SPDX-License-Identifier: Apache-2.0
 
+import concurrent.futures
 import dataclasses
 import json
 import logging
@@ -878,7 +879,6 @@ class TrafficFlowTests:
                         c.start_setup(provisioning=True)
 
     def _run_test_case(self, cfg_descr: ConfigDescriptor) -> list[TftResult]:
-        # TODO Allow for multiple connections / instances to run simultaneously
         tft_results: list[TftResult] = []
         for cfg_descr2 in cfg_descr.describe_all_connections():
             connection = cfg_descr2.get_connection()
@@ -887,36 +887,80 @@ class TrafficFlowTests:
             target_access_modes = tftbase.get_target_access_modes(
                 cfg_descr2.get_test_case().info.connection_mode
             )
-            # Each family gets its own settings and result, including reverse runs.
+            can_reverse = connection.test_type_handler.can_run_reverse(connection)
             for active_family in connection.ip_family.ip_families():
-                for instance_index in range(connection.instances):
-                    # The full runner gives each topology fresh plugin tasks and cleanup.
-                    for topology in connection.get_secondary_nad_topologies(
-                        cfg_descr2.get_test_case()
-                    ):
-                        for target_access_mode in target_access_modes:
-                            tft_results.append(
-                                self._run_test_case_instance(
-                                    cfg_descr2,
-                                    instance_index=instance_index,
-                                    target_access_mode=target_access_mode,
-                                    secondary_nad_topology=topology,
-                                    active_ip_family=active_family,
-                                )
+                for topology in connection.get_secondary_nad_topologies(
+                    cfg_descr2.get_test_case()
+                ):
+                    for target_access_mode in target_access_modes:
+                        tft_results.extend(
+                            self._run_instances(
+                                cfg_descr2,
+                                connection=connection,
+                                target_access_mode=target_access_mode,
+                                secondary_nad_topology=topology,
+                                active_ip_family=active_family,
+                                can_reverse=can_reverse,
                             )
-                            if connection.test_type_handler.can_run_reverse(connection):
-                                tft_results.append(
-                                    self._run_test_case_instance(
-                                        cfg_descr2,
-                                        instance_index=instance_index,
-                                        reverse=True,
-                                        target_access_mode=target_access_mode,
-                                        secondary_nad_topology=topology,
-                                        active_ip_family=active_family,
-                                    )
-                                )
-                        self._cleanup_previous_testspace(cfg_descr2)
+                        )
+                    self._cleanup_previous_testspace(cfg_descr2)
         return tft_results
+
+    def _run_instances(
+        self,
+        cfg_descr: ConfigDescriptor,
+        *,
+        connection: testConfig.ConfConnection,
+        target_access_mode: tftbase.TargetAccessMode,
+        secondary_nad_topology: str | None,
+        active_ip_family: tftbase.IpFamily,
+        can_reverse: bool,
+    ) -> list[TftResult]:
+        """Run all instances for a single (family, topology, access_mode) combination.
+
+        When instances > 1, each pod pair runs in its own thread.
+        Forward and reverse for the same instance run sequentially
+        since they share the same pods.
+        """
+        num_instances = connection.instances
+
+        def run_one_instance(instance_index: int) -> list[TftResult]:
+            results: list[TftResult] = []
+            results.append(
+                self._run_test_case_instance(
+                    cfg_descr,
+                    instance_index=instance_index,
+                    target_access_mode=target_access_mode,
+                    secondary_nad_topology=secondary_nad_topology,
+                    active_ip_family=active_ip_family,
+                )
+            )
+            if can_reverse:
+                results.append(
+                    self._run_test_case_instance(
+                        cfg_descr,
+                        instance_index=instance_index,
+                        reverse=True,
+                        target_access_mode=target_access_mode,
+                        secondary_nad_topology=secondary_nad_topology,
+                        active_ip_family=active_ip_family,
+                    )
+                )
+            return results
+
+        if num_instances <= 1:
+            return run_one_instance(0)
+
+        all_results: list[TftResult] = []
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=num_instances
+        ) as executor:
+            futures = [
+                executor.submit(run_one_instance, i) for i in range(num_instances)
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                all_results.extend(future.result())
+        return all_results
 
     def _run_test_cases(self, cfg_descr: ConfigDescriptor) -> TftResults:
         tft_results_lst: list[TftResult] = []

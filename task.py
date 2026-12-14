@@ -1778,16 +1778,16 @@ class ClientTask(Task, ABC):
             pod_type == PodType.NORMAL and self._shares_pre_provisioned_secondary_pod()
         ):
             in_file_template = "pod-secondary-network.yaml.j2"
-            pod_name = f"normal-pod-secondary-{node_location}-client"
+            pod_name = f"normal-pod-secondary-{node_location}-client-{port}"
         elif pod_type == PodType.SRIOV:
             in_file_template = "sriov-pod.yaml.j2"
-            pod_name = f"sriov-pod-{node_location}-client"
+            pod_name = f"sriov-pod-{node_location}-client-{port}"
         elif pod_type == PodType.NORMAL:
             in_file_template = "pod.yaml.j2"
-            pod_name = f"normal-pod-{node_location}-client"
+            pod_name = f"normal-pod-{node_location}-client-{port}"
         elif pod_type == PodType.HOSTBACKED:
             in_file_template = "host-pod.yaml.j2"
-            pod_name = f"host-pod-{node_location}-client"
+            pod_name = f"host-pod-{node_location}-client-{port}"
         else:
             raise ValueError("Invalid pod_type {pod_type}")
 

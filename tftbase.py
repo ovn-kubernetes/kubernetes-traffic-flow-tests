@@ -1036,6 +1036,7 @@ class PodInfo:
     pod_type: PodType
     is_tenant: bool
     index: int
+    pod_name: str = ""
 
 
 @strict_dataclass
@@ -1062,6 +1063,7 @@ class TestMetadata:
     active_ip_family: IpFamily = IpFamily.IPV4
     expects_blocked: bool = False
     secondary_nad_topology: Optional[str] = None
+    num_instances: int = 1
 
 
 @strict_dataclass
