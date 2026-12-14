@@ -536,6 +536,11 @@ class ConfConnection(StructParseBaseNamed):
     namespace: str
 
     def __post_init__(self) -> None:
+        if self.instances > 1 and self.egress_ip is not None:
+            raise ValueError(
+                "instances > 1 is not supported with egress_ip: "
+                "each instance would create a conflicting EgressIP CR"
+            )
         for s in self.server:
             s._owner_reference.init(self)
         for c in self.client:

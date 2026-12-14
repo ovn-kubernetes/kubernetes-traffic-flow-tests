@@ -676,17 +676,17 @@ class TrafficFlowTests:
                     client.oc("delete services -l tft-tests", namespace=udn_ns)
 
             logger.info(
-                f"Cleaning external containers {task.EXTERNAL_PERF_SERVER} (if present)"
+                f"Cleaning external containers {task.EXTERNAL_PERF_SERVER}* (if present)"
             )
-            host.local.run(
-                f"podman rm --force {task.EXTERNAL_PERF_SERVER}",
+            r_names = host.local.run(
+                f"podman ps -a --filter name=^{task.EXTERNAL_PERF_SERVER} --format '{{{{.Names}}}}'",
                 log_level_fail=logging.DEBUG,
-                check_success=lambda r: (
-                    r.success
-                    or (r.returncode == 1 and "no container with name or ID" in r.err)
-                    or r.returncode == 127
-                ),
             )
+            for cname in r_names.out.split():
+                host.local.run(
+                    f"podman rm --force {cname}",
+                    log_level_fail=logging.DEBUG,
+                )
 
             logger.info("Cleaning EgressIP resources (if present)")
             client.oc(

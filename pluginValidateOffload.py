@@ -289,7 +289,7 @@ class PluginValidateOffload(pluginbase.Plugin):
             if (
                 self.host_network_interfaces is not None
                 and perf.pod_type == PodType.HOSTBACKED
-                and perf.pod_name != task.EXTERNAL_PERF_SERVER
+                and not task.is_external_perf_server(perf.pod_name)
             ):
                 # Host-network endpoints on one node share the same representors.
                 if perf.node_name in host_nodes:
@@ -765,7 +765,7 @@ class TaskValidateOffload(PluginTask):
             host_network = (
                 self.perf_pod_type == PodType.HOSTBACKED
                 and self.plugin.host_network_interfaces is not None
-                and self.perf_pod_name != task.EXTERNAL_PERF_SERVER
+                and not task.is_external_perf_server(self.perf_pod_name)
             )
             representors: dict[str, str] = {}
             if host_network:
@@ -788,7 +788,7 @@ class TaskValidateOffload(PluginTask):
             elif self.perf_pod_type == PodType.HOSTBACKED:
                 logger.info("The VF representor is: ovn-k8s-mp0")
                 msg = "Hostbacked pod"
-            elif self.perf_pod_name == task.EXTERNAL_PERF_SERVER:
+            elif task.is_external_perf_server(self.perf_pod_name):
                 logger.info("There is no VF on an external server")
                 msg = "External Iperf Server"
             else:
