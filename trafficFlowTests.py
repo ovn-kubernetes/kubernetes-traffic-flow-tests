@@ -964,6 +964,12 @@ class TrafficFlowTests:
         if serialize:
             all_results: list[TftResult] = []
             for i in range(num_instances):
+                if i > 0 and connection.has_egress_ip:
+                    cfg_descr.tc.client_tenant.oc(
+                        "delete egressip -l tft-tests",
+                        namespace=None,
+                        may_fail=True,
+                    )
                 all_results.extend(run_one_instance(i))
             return all_results
 

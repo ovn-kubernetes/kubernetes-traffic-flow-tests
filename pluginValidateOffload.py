@@ -465,9 +465,10 @@ class TaskValidateOffload(PluginTask):
         }
         logger.debug(f"DPU pod template args: {template_args}")
 
-        # Render the pod YAML
+        # Render the pod YAML (include perf_pod_name so concurrent
+        # instances on the same DPU node use distinct files).
         dpu_pod_yaml_path = tftbase.get_manifest_renderpath(
-            self._dpu_pod_name + ".yaml"
+            f"{self._dpu_pod_name}-{self.perf_pod_name}.yaml"
         )
         kjinja2.render_file(
             self.in_file_template,
