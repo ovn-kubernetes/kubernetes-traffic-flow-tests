@@ -194,11 +194,9 @@ class IperfClient(task.ClientTask):
                 try:
                     result = json.loads(r.out)
                 except Exception as e:
-                    success = False
-                    msg = f'Output of "{cmd}" is not valid JSON ({e}): {r.debug_msg()}'
-                    logger.error(
-                        f"Failed to parse JSON. Raw output: {repr(r.out[:500])}"
-                    )
+                    raise TypeError(
+                        f'Output of "{cmd}" is not valid JSON ({e}): {r.debug_msg()}'
+                    ) from e
 
             if success:
                 if (
@@ -206,8 +204,9 @@ class IperfClient(task.ClientTask):
                     or not isinstance(result, dict)
                     or not all(isinstance(k, str) for k in result)
                 ):
-                    success = False
-                    msg = f'Output of "{cmd}" contains unexpected data: {r.debug_msg()}'
+                    raise TypeError(
+                        f'Output of "{cmd}" contains unexpected data: {r.debug_msg()}'
+                    )
 
             if success:
                 if "error" in result:
@@ -225,8 +224,9 @@ class IperfClient(task.ClientTask):
             bitrate_gbps = _calculate_gbps(self.test_type, result)
             if success:
                 if bitrate_gbps == Bitrate.NA:
-                    success = False
-                    msg = f'Output of "{cmd}" does not contain expected data: {r.debug_msg()}'
+                    raise TypeError(
+                        f'Output of "{cmd}" does not contain expected data: {r.debug_msg()}'
+                    )
 
             # For deny tests, iperf3 failing to connect is the expected outcome
             test_metadata = self.ts.get_test_metadata()
