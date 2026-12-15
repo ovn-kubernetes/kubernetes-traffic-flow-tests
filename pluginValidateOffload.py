@@ -432,12 +432,17 @@ class TaskValidateOffload(PluginTask):
             ):
                 continue
             logger.info(f"Creating namespace {namespace} on DPU cluster")
-            self.tc.client_infra.oc(
+            r = self.tc.client_infra.oc(
                 f"create namespace {namespace}",
-                die_on_error=True,
+                may_fail=True,
                 namespace=None,
             )
-            self.tc.infra_namespaces.append(namespace)
+            if not r.success and "AlreadyExists" not in r.err:
+                raise RuntimeError(
+                    f"Failed to create namespace {namespace} on DPU cluster: {r.err}"
+                )
+            if r.success and namespace not in self.tc.infra_namespaces:
+                self.tc.infra_namespaces.append(namespace)
 
     def _initialize_dpu_pod(self) -> None:
         """Create and deploy the tools pod on the DPU cluster."""

@@ -951,7 +951,23 @@ class TrafficFlowTests:
         if num_instances <= 1:
             return run_one_instance(0)
 
-        all_results: list[TftResult] = []
+        # Some configurations require sequential execution even with
+        # instances > 1:
+        #  - EgressIP CRs claim a single IP; concurrent creates cause
+        #    duplicate-assignment timeouts.
+        #  - A shared external server (TFT_EXTERNAL_SERVER) accepts one
+        #    iperf3 client at a time; parallel clients get "server busy."
+        serialize = connection.has_egress_ip or (
+            cfg_descr.get_test_case().info.connection_mode == ConnectionMode.EXTERNAL_IP
+            and tftbase.get_tft_external_server() is not None
+        )
+        if serialize:
+            all_results: list[TftResult] = []
+            for i in range(num_instances):
+                all_results.extend(run_one_instance(i))
+            return all_results
+
+        all_results = []
         with concurrent.futures.ThreadPoolExecutor(
             max_workers=num_instances
         ) as executor:
