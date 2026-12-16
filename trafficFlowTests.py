@@ -818,6 +818,8 @@ class TrafficFlowTests:
         for sc_task in servers + clients:
             if not pre_provision:
                 sc_task.initialize()
+            elif connection.has_egress_ip and isinstance(sc_task, task.ClientTask):
+                sc_task.create_egressip()
             sc_task.start_setup(skip_pod_setup=pre_provision)
         for mon in monitors:
             mon.initialize()
@@ -875,7 +877,13 @@ class TrafficFlowTests:
 
                     if c_key not in seen_client_pods:
                         seen_client_pods.add(c_key)
-                        c.initialize()
+                        # EgressIP is an ephemeral per-test resource: skip it
+                        # during provisioning and let the serialized runtime
+                        # path handle creation/deletion between iterations.
+                        if connection.has_egress_ip:
+                            c.render_pod_file("Client Pod Yaml")
+                        else:
+                            c.initialize()
                         c.start_setup(provisioning=True)
 
     def _run_test_case(self, cfg_descr: ConfigDescriptor) -> list[TftResult]:
@@ -964,7 +972,7 @@ class TrafficFlowTests:
         if serialize:
             all_results: list[TftResult] = []
             for i in range(num_instances):
-                if i > 0 and connection.has_egress_ip:
+                if connection.has_egress_ip:
                     cfg_descr.tc.client_tenant.oc(
                         "delete egressip -l tft-tests",
                         namespace=None,
