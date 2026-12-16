@@ -83,7 +83,7 @@ def print_plugin_output(
     role = plugin_output.plugin_metadata.plugin_role
     role_str = f" ({role})" if role else ""
     log(f"     plugin {plugin_output.plugin_metadata.plugin_name}{role_str}, {msg}")
-    if plugin_output.result.get("offload_mode") == "percentage":
+    if plugin_output.result.get("validation_mode") == "percentage":
         for direction in ("rx", "tx"):
             percent = plugin_output.result.get(f"{direction}_software_percent")
             value = "N/A"

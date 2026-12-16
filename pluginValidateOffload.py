@@ -201,7 +201,7 @@ class PluginValidateOffload(pluginbase.Plugin):
     STATISTICS_BACKEND = "ethtool"
 
     vf_rep_traffic_threshold: typing.Union[int, float] = VF_REP_TRAFFIC_THRESHOLD
-    offload_mode: str = "counter"
+    validation_mode: str = "counter"
     node: Optional[str] = None
     host_network_interfaces: Optional[dict[str, str]] = None
 
@@ -817,7 +817,7 @@ class TaskValidateOffload(PluginTask):
             }
             vport_commands = {rep: f"ethtool -S {shlex.quote(rep)}" for rep in commands}
             vport_starts = {}
-            if self.plugin.offload_mode == "percentage":
+            if self.plugin.validation_mode == "percentage":
                 vport_starts = {
                     rep: (
                         starts[rep]
@@ -845,7 +845,7 @@ class TaskValidateOffload(PluginTask):
                 for rep, command in commands.items()
             }
             vport_ends = {}
-            if self.plugin.offload_mode == "percentage":
+            if self.plugin.validation_mode == "percentage":
                 vport_ends = {
                     rep: (
                         ends[rep]
@@ -872,9 +872,9 @@ class TaskValidateOffload(PluginTask):
                     result_data["representors"][rep] = parsed_data
                 else:
                     parsed_data = result_data
-                if self.plugin.offload_mode == "percentage":
+                if self.plugin.validation_mode == "percentage":
                     v1, v2 = vport_starts[rep], vport_ends[rep]
-                    parsed_data["offload_mode"] = self.plugin.offload_mode
+                    parsed_data["validation_mode"] = self.plugin.validation_mode
                     parsed_data["software_percent_threshold"] = (
                         self.plugin.vf_rep_traffic_threshold
                     )
@@ -939,7 +939,7 @@ class TaskValidateOffload(PluginTask):
 
                 # Check each representor independently, including after another fails.
                 if r1.success and r2.success and parsed_start and parsed_end:
-                    if self.plugin.offload_mode == "percentage":
+                    if self.plugin.validation_mode == "percentage":
                         m1 = check_software_percentage(
                             parsed_data, "rx", self.plugin.vf_rep_traffic_threshold
                         )

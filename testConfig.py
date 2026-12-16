@@ -353,7 +353,7 @@ class ConfPlugin(_ConfBaseConnectionItem):
 
         result = super().serialize()
         if isinstance(self.plugin, PluginValidateOffload):
-            result["offload_mode"] = self.plugin.offload_mode
+            result["validation_mode"] = self.plugin.validation_mode
             result["vf_rep_traffic_threshold"] = self.plugin.vf_rep_traffic_threshold
             if self.plugin.node is not None:
                 result["node"] = self.plugin.node
@@ -388,13 +388,13 @@ class ConfPlugin(_ConfBaseConnectionItem):
                 name = common.structparse_pop_str_name(varg.for_name())
                 plugin = _check_plugin_name(pctx, name, is_plain_name)
                 if isinstance(plugin, PluginValidateOffload):
-                    offload_mode = common.structparse_pop_str(
-                        varg.for_key("offload_mode"),
+                    validation_mode = common.structparse_pop_str(
+                        varg.for_key("validation_mode"),
                         default="counter",
                         check=lambda val: val in ("counter", "percentage"),
                     )
                     threshold: int | float
-                    if offload_mode == "percentage":
+                    if validation_mode == "percentage":
                         threshold = common.structparse_pop_float(
                             varg.for_key("vf_rep_traffic_threshold"),
                             default=1.0,
@@ -421,7 +421,7 @@ class ConfPlugin(_ConfBaseConnectionItem):
                     )
                     plugin = type(plugin)(
                         vf_rep_traffic_threshold=threshold,
-                        offload_mode=offload_mode,
+                        validation_mode=validation_mode,
                         node=node,
                         host_network_interfaces=interfaces,
                     )
