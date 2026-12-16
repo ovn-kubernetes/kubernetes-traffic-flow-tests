@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: Copyright The OVN-Kubernetes Contributors
 # SPDX-License-Identifier: Apache-2.0
 
-import dataclasses
 import json
 import re
 import shlex
@@ -124,7 +123,7 @@ def check_no_traffic_on_vf_rep(
     parsed_data: dict[str, typing.Any],
     direction: typing.Literal["rx", "tx"],
     statistics_backend: str,
-    threshold: int = VF_REP_TRAFFIC_THRESHOLD,
+    threshold: int | float = VF_REP_TRAFFIC_THRESHOLD,
 ) -> Optional[str]:
     start = common.dict_get_typed(
         parsed_data, KEY_NAMES["start"][direction], int, allow_missing=True
@@ -138,6 +137,41 @@ def check_no_traffic_on_vf_rep(
         return None
     if end - start >= threshold:
         return f"traffic on VF rep detected in {statistics_backend} {direction} statistics ({end-start} packets is higher than threshold {threshold})"
+    return None
+
+
+def check_software_percentage(
+    parsed_data: dict[str, typing.Any],
+    direction: typing.Literal["rx", "tx"],
+    threshold: float,
+) -> Optional[str]:
+    parsed_data[f"{direction}_software_percent"] = None
+    counters = [
+        parsed_data.get(key)
+        for key in (
+            KEY_NAMES["start"][direction],
+            KEY_NAMES["end"][direction],
+            f"vport_{direction}_start",
+            f"vport_{direction}_end",
+        )
+    ]
+    if not all(isinstance(value, int) for value in counters):
+        return f"missing {direction} software or vport packet statistics"
+    start, end, total_start, total_end = typing.cast(list[int], counters)
+    software = end - start
+    total = total_end - total_start
+    parsed_data[f"{direction}_software_packets"] = software
+    parsed_data[f"{direction}_vport_packets"] = total
+    if software < 0 or total < 0:
+        return f"invalid {direction} software percentage measurement: packet counter decreased"
+    if total == 0:
+        return f"invalid {direction} software percentage measurement: no vport packets"
+    if software > total:
+        return f"invalid {direction} software percentage measurement: software packets exceed vport packets"
+    percent = 100.0 * software / total
+    parsed_data[f"{direction}_software_percent"] = percent
+    if percent >= threshold:
+        return f"{direction} software traffic {percent:.2f}% reached or exceeded threshold {threshold:g}%"
     return None
 
 
@@ -166,7 +200,8 @@ class PluginValidateOffload(pluginbase.Plugin):
     PLUGIN_NAME = "validate_offload"
     STATISTICS_BACKEND = "ethtool"
 
-    vf_rep_traffic_threshold: int = VF_REP_TRAFFIC_THRESHOLD
+    vf_rep_traffic_threshold: typing.Union[int, float] = VF_REP_TRAFFIC_THRESHOLD
+    validation_mode: str = "counter"
     node: Optional[str] = None
     host_network_interfaces: Optional[dict[str, str]] = None
 
@@ -197,60 +232,6 @@ class PluginValidateOffload(pluginbase.Plugin):
         suffix: typing.Literal["start", "end"],
     ) -> bool:
         return False
-
-    def eval_plugin_output(
-        self,
-        md: tftbase.TestMetadata,
-        plugin_output: PluginOutput,
-        *,
-        flow_test: Optional[tftbase.FlowTestOutput] = None,
-    ) -> PluginOutput:
-        # Only iperf TCP provides the transfer summaries used here; UDP and other
-        # tests keep the packet-threshold verdict without percentage reporting.
-        if (
-            flow_test is not None
-            and md.test_type == tftbase.TestType.IPERF_TCP
-            and any(
-                key in plugin_output.result
-                for key in (
-                    "software_bytes_percent",
-                    "rx_bytes_start",
-                    "tx_bytes_start",
-                )
-            )
-        ):
-            role = plugin_output.plugin_metadata.plugin_role
-            if role in ("client", "server"):
-                # Normal tests send client -> server; reverse tests send server -> client.
-                sender = (role == "client") != md.reverse
-                # Sender traffic enters software through representor RX; receiver
-                # traffic leaves software toward the endpoint through representor TX.
-                direction = "rx" if sender else "tx"
-                # Match sender RX with iperf end.sum_sent.bytes and receiver TX
-                # with end.sum_received.bytes, including when roles reverse.
-                summary = "sum_sent" if sender else "sum_received"
-                data = dict(plugin_output.result)
-                data["software_bytes_direction"] = direction
-                data["software_bytes_percent"] = None
-                end = flow_test.result.get("end", {})
-                transfer = end.get(summary, {}) if isinstance(end, dict) else {}
-                total = transfer.get("bytes") if isinstance(transfer, dict) else None
-                start = data.get(f"{direction}_bytes_start")
-                finish = data.get(f"{direction}_bytes_end")
-                if (
-                    flow_test.success
-                    and isinstance(total, (int, float))
-                    and total > 0
-                    and isinstance(start, int)
-                    and isinstance(finish, int)
-                    and finish >= start
-                ):
-                    data["software_bytes_delta"] = finish - start
-                    data["iperf_bytes"] = total
-                    data["software_bytes_percent"] = 100.0 * (finish - start) / total
-                # The percentage is informational, so preserve the packet verdict.
-                plugin_output = dataclasses.replace(plugin_output, result=data)
-        return super().eval_plugin_output(md, plugin_output, flow_test=flow_test)
 
     # Create endpoint monitors, sharing host-network counter checks on the same node.
     def _enable(
@@ -309,6 +290,8 @@ class TaskValidateOffload(PluginTask):
 
     @property
     def _is_dpu_mode(self) -> bool:
+        if self.node.offload_on_dpu is not None:
+            return self.node.offload_on_dpu
         return self.tc.mode == ClusterMode.DPU
 
     def __init__(
@@ -838,9 +821,20 @@ class TaskValidateOffload(PluginTask):
                 rep: self._run_tools_exec(command, may_fail=True)
                 for rep, command in commands.items()
             }
+            vport_commands = {rep: f"ethtool -S {shlex.quote(rep)}" for rep in commands}
+            vport_starts = {}
+            if self.plugin.validation_mode == "percentage":
+                # Start software counters first so their interval encloses vport's.
+                vport_starts = {
+                    rep: (
+                        starts[rep]
+                        if stats_backend == "ethtool"
+                        else self._run_tools_exec(command, may_fail=True)
+                    )
+                    for rep, command in vport_commands.items()
+                }
             bytes_cmd = None
             if vf_rep is not None:
-                result_data["software_bytes_percent"] = None
                 bytes_cmd = self.plugin.statistics_bytes_command(vf_rep)
                 if bytes_cmd is not None:
                     sample = self._run_tools_exec(bytes_cmd, may_fail=True)
@@ -853,10 +847,25 @@ class TaskValidateOffload(PluginTask):
 
             if commands:
                 self.ts.event_client_finished.wait()
+            vport_ends = {}
+            if (
+                self.plugin.validation_mode == "percentage"
+                and stats_backend != "ethtool"
+            ):
+                # End vport counters first: later traffic must not dilute the ratio.
+                vport_ends = {
+                    rep: self._run_tools_exec(command, may_fail=True)
+                    for rep, command in vport_commands.items()
+                }
             ends = {
                 rep: self._run_tools_exec(command, may_fail=True)
                 for rep, command in commands.items()
             }
+            if (
+                self.plugin.validation_mode == "percentage"
+                and stats_backend == "ethtool"
+            ):
+                vport_ends = ends
             if bytes_cmd is not None:
                 sample = self._run_tools_exec(bytes_cmd, may_fail=True)
                 if sample.success:
@@ -875,6 +884,28 @@ class TaskValidateOffload(PluginTask):
                     result_data["representors"][rep] = parsed_data
                 else:
                     parsed_data = result_data
+                if self.plugin.validation_mode == "percentage":
+                    v1, v2 = vport_starts[rep], vport_ends[rep]
+                    parsed_data["validation_mode"] = self.plugin.validation_mode
+                    parsed_data["software_percent_threshold"] = (
+                        self.plugin.vf_rep_traffic_threshold
+                    )
+                    parsed_data["vport_command"] = vport_commands[rep]
+                    for suffix, result in (("start", v1), ("end", v2)):
+                        parsed_data[f"vport_cmd_{suffix}"] = common.dataclass_to_dict(
+                            result
+                        )
+                        if result.success:
+                            vport_data = ethtool_stat_parse(result.out)
+                            for direction in ("rx", "tx"):
+                                value = vport_data.get(f"vport_{direction}_packets")
+                                if value is not None:
+                                    try:
+                                        parsed_data[f"vport_{direction}_{suffix}"] = (
+                                            int(value)
+                                        )
+                                    except ValueError:
+                                        pass
                 parsed_data["statistics_backend"] = stats_backend
                 parsed_data[f"{stats_backend}_cmd_1"] = common.dataclass_to_dict(r1)
                 parsed_data[f"{stats_backend}_cmd_2"] = common.dataclass_to_dict(r2)
@@ -918,20 +949,28 @@ class TaskValidateOffload(PluginTask):
                     f"tx_packet_end: {parsed_data.get('tx_end', 'N/A')}\n"
                 )
 
-                # Check RX/TX per representor; summing can count the same packet twice.
+                # Check each representor independently, including after another fails.
                 if r1.success and r2.success and parsed_start and parsed_end:
-                    m1 = check_no_traffic_on_vf_rep(
-                        parsed_data,
-                        "rx",
-                        stats_backend,
-                        self.plugin.vf_rep_traffic_threshold,
-                    )
-                    m2 = check_no_traffic_on_vf_rep(
-                        parsed_data,
-                        "tx",
-                        stats_backend,
-                        self.plugin.vf_rep_traffic_threshold,
-                    )
+                    if self.plugin.validation_mode == "percentage":
+                        m1 = check_software_percentage(
+                            parsed_data, "rx", self.plugin.vf_rep_traffic_threshold
+                        )
+                        m2 = check_software_percentage(
+                            parsed_data, "tx", self.plugin.vf_rep_traffic_threshold
+                        )
+                    else:
+                        m1 = check_no_traffic_on_vf_rep(
+                            parsed_data,
+                            "rx",
+                            stats_backend,
+                            self.plugin.vf_rep_traffic_threshold,
+                        )
+                        m2 = check_no_traffic_on_vf_rep(
+                            parsed_data,
+                            "tx",
+                            stats_backend,
+                            self.plugin.vf_rep_traffic_threshold,
+                        )
                     if m1 is not None or m2 is not None:
                         success_result = False
                         failure = "; ".join(

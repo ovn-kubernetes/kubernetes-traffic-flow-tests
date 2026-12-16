@@ -161,6 +161,7 @@ class _ConfBaseConnectionItem(StructParseBaseNamed, abc.ABC):
 @dataclass(frozen=True, kw_only=True)
 class ConfNodeBase(_ConfBaseConnectionItem, abc.ABC):
     sriov: bool
+    offload_on_dpu: Optional[bool] = None
     pod_type: PodType
     default_network: str
     privileged_pod: Optional[bool]
@@ -188,6 +189,7 @@ class ConfNodeBase(_ConfBaseConnectionItem, abc.ABC):
 
     def serialize(self) -> dict[str, Any]:
         d: dict[str, Any] = {}
+        common.dict_add_optional(d, "offload_on_dpu", self.offload_on_dpu)
         common.dict_add_optional(d, "privileged_pod", self.privileged_pod)
         common.dict_add_optional(d, "capabilities_pod", self.capabilities_pod)
         common.dict_add_optional(d, "secondary_network_nad", self.secondary_network_nad)
@@ -227,6 +229,11 @@ class ConfNodeBase(_ConfBaseConnectionItem, abc.ABC):
                     varg.for_key("default-network"),
                     default="default/default",
                 )
+
+            offload_on_dpu = common.structparse_pop_bool(
+                varg.for_key("offload_on_dpu"),
+                default=None,
+            )
 
             privileged_pod = common.structparse_pop_bool(
                 varg.for_key("privileged_pod"),
@@ -306,6 +313,7 @@ class ConfNodeBase(_ConfBaseConnectionItem, abc.ABC):
             name=name,
             pod_type=PodType.SRIOV if sriov else PodType.NORMAL,
             sriov=sriov,
+            offload_on_dpu=offload_on_dpu,
             default_network=default_network,
             privileged_pod=privileged_pod,
             capabilities_pod=capabilities_pod,
@@ -345,6 +353,7 @@ class ConfPlugin(_ConfBaseConnectionItem):
 
         result = super().serialize()
         if isinstance(self.plugin, PluginValidateOffload):
+            result["validation_mode"] = self.plugin.validation_mode
             result["vf_rep_traffic_threshold"] = self.plugin.vf_rep_traffic_threshold
             if self.plugin.node is not None:
                 result["node"] = self.plugin.node
@@ -379,12 +388,26 @@ class ConfPlugin(_ConfBaseConnectionItem):
                 name = common.structparse_pop_str_name(varg.for_name())
                 plugin = _check_plugin_name(pctx, name, is_plain_name)
                 if isinstance(plugin, PluginValidateOffload):
-                    threshold = common.structparse_pop_int(
-                        varg.for_key("vf_rep_traffic_threshold"),
-                        default=VF_REP_TRAFFIC_THRESHOLD,
-                        check=lambda val: val > 0,
-                        description="positive packet threshold for VF representor traffic",
+                    validation_mode = common.structparse_pop_str(
+                        varg.for_key("validation_mode"),
+                        default="counter",
+                        check=lambda val: val in ("counter", "percentage"),
                     )
+                    threshold: int | float
+                    if validation_mode == "percentage":
+                        threshold = common.structparse_pop_float(
+                            varg.for_key("vf_rep_traffic_threshold"),
+                            default=1.0,
+                            check=lambda val: 0 <= val <= 100,
+                            description="software packet percentage threshold between 0 and 100",
+                        )
+                    else:
+                        threshold = common.structparse_pop_int(
+                            varg.for_key("vf_rep_traffic_threshold"),
+                            default=VF_REP_TRAFFIC_THRESHOLD,
+                            check=lambda val: val > 0,
+                            description="positive packet threshold for VF representor traffic",
+                        )
                     node = common.structparse_pop_str(
                         varg.for_key("node"),
                         default=None,
@@ -398,6 +421,7 @@ class ConfPlugin(_ConfBaseConnectionItem):
                     )
                     plugin = type(plugin)(
                         vf_rep_traffic_threshold=threshold,
+                        validation_mode=validation_mode,
                         node=node,
                         host_network_interfaces=interfaces,
                     )

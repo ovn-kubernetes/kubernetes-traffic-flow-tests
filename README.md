@@ -695,9 +695,19 @@ plugins:
   - name: ovs_doca_validate_offload
 ```
 
-Both plugins accept `vf_rep_traffic_threshold`, a positive integer packet
-threshold that defaults to `1000`. Configure each plugin independently in a
-connection's plugin list, for example:
+Both plugins support the following offload-specific options:
+
+| Field | Configured on | Options | Default |
+| --- | --- | --- | --- |
+| `validation_mode` | Plugin | `counter` (software packet count) or `percentage` (software packets / total vport packets × 100) | `counter` |
+| `vf_rep_traffic_threshold` | Plugin | Positive integer packets in `counter` mode; percentage from `0` to `100` in `percentage` mode | `1000` packets or `1`%, respectively |
+| `node` | Plugin | `client` or `server` | Unset; check both endpoints |
+| `host_network_interfaces` | Plugin | Mapping with `client` and `server` host interface names | Unset; skip host-network endpoints |
+| `offload_on_dpu` | Client/server entry | `true` (collect on DPU) or `false` (collect on host) | Unset; use cluster-wide placement |
+
+Validation fails when either RX or TX software traffic reaches or exceeds the
+threshold. Configure packet thresholds independently per plugin in the default
+`counter` mode:
 
 ```yaml
 plugins:
@@ -707,12 +717,21 @@ plugins:
     vf_rep_traffic_threshold: 30000
 ```
 
-Validation fails if either the RX or TX packet counter increase is greater than
-or equal to that plugin's threshold. Omitting the field, including when using a
-plain plugin name, keeps the `1000` default.
+For percentage validation:
 
-Both offload plugins also accept an optional `node` field set to `client` or
-`server`. Use it when the endpoints run different OVS backends:
+```yaml
+plugins:
+  - name: ovs_doca_validate_offload
+    validation_mode: percentage
+    vf_rep_traffic_threshold: 1
+```
+
+Validation fails if `100 * software_packet_delta / vport_packet_delta` reaches
+or exceeds the threshold in either direction. This requires ethtool
+`vport_rx_packets` and `vport_tx_packets`;
+missing or inconsistent counters and zero total traffic fail validation.
+
+Use `node` when the endpoints run different OVS backends:
 
 ```yaml
 plugins:
@@ -725,6 +744,10 @@ plugins:
 Omitting `node` runs the plugin on both endpoints. The selection follows the
 client and server roles even during reverse traffic or same-node test cases.
 In DPU mode, the selected endpoint uses the existing worker-to-DPU mapping.
+
+`offload_on_dpu` overrides counter collection placement per endpoint for mixed
+host/DPU deployments. DPU placement requires the infrastructure kubeconfig and
+DPU node label configuration above.
 
 Both plugins skip host-network endpoints by default. Enable their validation
 by specifying the host-side interfaces for both configured nodes:
