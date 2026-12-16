@@ -209,7 +209,12 @@ class TestSettings:
         )
         return f"{self.test_case_id.name}-{self.client_pod_type.name}_TO_{self.connection_mode.name}_TO_{self.server_pod_type.name}-{self.test_case_id.info.node_location}{direction}{target_access}{topology}-{self.active_ip_family.name}"
 
-    def get_test_metadata(self) -> TestMetadata:
+    def get_test_metadata(
+        self,
+        *,
+        client_pod_name: str = "",
+        server_pod_name: str = "",
+    ) -> TestMetadata:
         return TestMetadata(
             tft_idx=self.cfg_descr.tft_idx,
             test_cases_idx=self.cfg_descr.test_cases_idx,
@@ -223,14 +228,17 @@ class TestSettings:
                 name=self.node_server.name,
                 pod_type=self.server_pod_type,
                 is_tenant=self.server_is_tenant,
-                index=self.client_index,
+                index=self.server_index,
+                pod_name=server_pod_name,
             ),
             client=PodInfo(
                 name=self.node_client.name,
                 pod_type=self.client_pod_type,
                 is_tenant=self.client_is_tenant,
                 index=self.client_index,
+                pod_name=client_pod_name,
             ),
             active_ip_family=self.active_ip_family,
             expects_blocked=self.test_case_id.info.expects_blocked,
+            num_instances=self.connection.instances,
         )

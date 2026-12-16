@@ -46,27 +46,34 @@ def print_flow_test_output(
         msg = _red(f"failed: {test_output.eval_msg}")
     else:
         msg = _green("succeeded")
-    test_case_id = test_output.tft_metadata.test_case_id
-    test_type = test_output.tft_metadata.test_type
+    metadata = test_output.tft_metadata
+    test_case_id = metadata.test_case_id
+    test_type = metadata.test_type
     parts = [
         f"Test ID: ({test_case_id.value}) {test_case_id.name}",
         f"Test Type: {test_type.name}",
     ]
-    topology = test_output.tft_metadata.secondary_nad_topology
+    if metadata.num_instances > 1:
+        parts.append(f"Instance: {metadata.client.index + 1}/{metadata.num_instances}")
+    topology = metadata.secondary_nad_topology
     if topology is not None:
         parts.append(f"Secondary NAD Topology: {topology}")
-    target_access_mode = test_output.tft_metadata.target_access_mode
+    target_access_mode = metadata.target_access_mode
     default_target_access_mode = tftbase.get_default_target_access_mode(
         test_case_id.info.connection_mode
     )
     if target_access_mode != default_target_access_mode:
         parts.append(f"Target Access: {target_access_mode.name}")
-    if test_output.tft_metadata.active_ip_family != tftbase.IpFamily.IPV4:
-        parts.append(f"IP Family: {test_output.tft_metadata.active_ip_family.name}")
+    if metadata.active_ip_family != tftbase.IpFamily.IPV4:
+        parts.append(f"IP Family: {metadata.active_ip_family.name}")
     if test_type != tftbase.TestType.HTTP:
-        parts.append(f"Reverse: {common.bool_to_str(test_output.tft_metadata.reverse)}")
+        parts.append(f"Reverse: {common.bool_to_str(metadata.reverse)}")
         parts.append(f"TX Bitrate: {test_output.bitrate_gbps.tx} Gbps")
         parts.append(f"RX Bitrate: {test_output.bitrate_gbps.rx} Gbps")
+    if metadata.client.pod_name:
+        parts.append(f"Client: {metadata.client.pod_name}")
+    if metadata.server.pod_name:
+        parts.append(f"Server: {metadata.server.pod_name}")
     parts.append(msg)
     log(", ".join(parts))
 

@@ -52,6 +52,10 @@ logger = common.ExtendedLogger("tft." + __name__)
 EXTERNAL_PERF_SERVER = "external-perf-server"
 
 
+def is_external_perf_server(pod_name: str) -> bool:
+    return pod_name.startswith(EXTERNAL_PERF_SERVER)
+
+
 NP_ACTION_ALLOW = "Allow"
 NP_ACTION_DENY = "Deny"
 NP_ACTION_PASS = "Pass"
@@ -1104,7 +1108,7 @@ class Task(ABC):
 
     def _create_multi_network_policy(self, action: str, port: int) -> str:
         action = action.lower()
-        mnp_name = f"{action}-mnp"
+        mnp_name = f"{action}-mnp-{self.index}"
         in_file_template = tftbase.get_manifest("multi-network-policy.yaml.j2")
         out_file_yaml = tftbase.get_manifest_renderpath(
             f"mnp-{self.pod_name}-{action}.yaml"
@@ -1452,7 +1456,7 @@ class ServerTask(Task, ABC):
             pod_name = ""
         elif connection_mode == ConnectionMode.EXTERNAL_IP:
             in_file_template = ""
-            pod_name = EXTERNAL_PERF_SERVER
+            pod_name = f"{EXTERNAL_PERF_SERVER}-{port}"
         elif pod_type == PodType.SECONDARY or (
             pod_type == PodType.NORMAL and self._shares_pre_provisioned_secondary_pod()
         ):
@@ -1773,21 +1777,22 @@ class ClientTask(Task, ABC):
         pod_type = ts.client_pod_type
         node_location = self.node_location
         port = server.port
+        instance_suffix = f"-{ts.instance_index}" if ts.instance_index > 0 else ""
 
         if pod_type == PodType.SECONDARY or (
             pod_type == PodType.NORMAL and self._shares_pre_provisioned_secondary_pod()
         ):
             in_file_template = "pod-secondary-network.yaml.j2"
-            pod_name = f"normal-pod-secondary-{node_location}-client"
+            pod_name = f"normal-pod-secondary-{node_location}-client{instance_suffix}"
         elif pod_type == PodType.SRIOV:
             in_file_template = "sriov-pod.yaml.j2"
-            pod_name = f"sriov-pod-{node_location}-client"
+            pod_name = f"sriov-pod-{node_location}-client{instance_suffix}"
         elif pod_type == PodType.NORMAL:
             in_file_template = "pod.yaml.j2"
-            pod_name = f"normal-pod-{node_location}-client"
+            pod_name = f"normal-pod-{node_location}-client{instance_suffix}"
         elif pod_type == PodType.HOSTBACKED:
             in_file_template = "host-pod.yaml.j2"
-            pod_name = f"host-pod-{node_location}-client"
+            pod_name = f"host-pod-{node_location}-client{instance_suffix}"
         else:
             raise ValueError("Invalid pod_type {pod_type}")
 

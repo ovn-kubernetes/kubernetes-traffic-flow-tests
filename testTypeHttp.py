@@ -149,7 +149,10 @@ class HttpClient(task.ClientTask):
                 )
 
             # For deny tests, curl failing to connect is the expected outcome.
-            test_metadata = self.ts.get_test_metadata()
+            test_metadata = self.ts.get_test_metadata(
+                client_pod_name=self.pod_name,
+                server_pod_name=self.server.pod_name,
+            )
             if test_metadata.expects_blocked:
                 if success:
                     success = False
@@ -161,7 +164,10 @@ class HttpClient(task.ClientTask):
             return FlowTestOutput(
                 success=success,
                 msg=msg,
-                tft_metadata=self.ts.get_test_metadata(),
+                tft_metadata=self.ts.get_test_metadata(
+                    client_pod_name=self.pod_name,
+                    server_pod_name=self.server.pod_name,
+                ),
                 command=cmd,
                 result={
                     "result": common.dataclass_to_dict(r),

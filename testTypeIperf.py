@@ -233,7 +233,10 @@ class IperfClient(task.ClientTask):
                     msg = f'Output of "{cmd}" does not contain expected data: {r.debug_msg()}'
 
             # For deny tests, iperf3 failing to connect is the expected outcome
-            test_metadata = self.ts.get_test_metadata()
+            test_metadata = self.ts.get_test_metadata(
+                client_pod_name=self.pod_name,
+                server_pod_name=self.server.pod_name,
+            )
             if test_metadata.expects_blocked:
                 if success:
                     success = False
@@ -245,7 +248,10 @@ class IperfClient(task.ClientTask):
             return FlowTestOutput(
                 success=success,
                 msg=msg,
-                tft_metadata=self.ts.get_test_metadata(),
+                tft_metadata=self.ts.get_test_metadata(
+                    client_pod_name=self.pod_name,
+                    server_pod_name=self.server.pod_name,
+                ),
                 command=cmd,
                 result=result,
                 bitrate_gbps=bitrate_gbps,

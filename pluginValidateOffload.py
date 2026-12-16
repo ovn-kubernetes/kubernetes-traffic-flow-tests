@@ -289,7 +289,7 @@ class PluginValidateOffload(pluginbase.Plugin):
             if (
                 self.host_network_interfaces is not None
                 and perf.pod_type == PodType.HOSTBACKED
-                and perf.pod_name != task.EXTERNAL_PERF_SERVER
+                and not task.is_external_perf_server(perf.pod_name)
             ):
                 # Host-network endpoints on one node share the same representors.
                 if perf.node_name in host_nodes:
@@ -432,12 +432,17 @@ class TaskValidateOffload(PluginTask):
             ):
                 continue
             logger.info(f"Creating namespace {namespace} on DPU cluster")
-            self.tc.client_infra.oc(
+            r = self.tc.client_infra.oc(
                 f"create namespace {namespace}",
-                die_on_error=True,
+                may_fail=True,
                 namespace=None,
             )
-            self.tc.infra_namespaces.append(namespace)
+            if not r.success and "AlreadyExists" not in r.err:
+                raise RuntimeError(
+                    f"Failed to create namespace {namespace} on DPU cluster: {r.err}"
+                )
+            if r.success and namespace not in self.tc.infra_namespaces:
+                self.tc.infra_namespaces.append(namespace)
 
     def _initialize_dpu_pod(self) -> None:
         """Create and deploy the tools pod on the DPU cluster."""
@@ -460,9 +465,10 @@ class TaskValidateOffload(PluginTask):
         }
         logger.debug(f"DPU pod template args: {template_args}")
 
-        # Render the pod YAML
+        # Render the pod YAML (include perf_pod_name so concurrent
+        # instances on the same DPU node use distinct files).
         dpu_pod_yaml_path = tftbase.get_manifest_renderpath(
-            self._dpu_pod_name + ".yaml"
+            f"{self._dpu_pod_name}-{self.perf_pod_name}.yaml"
         )
         kjinja2.render_file(
             self.in_file_template,
@@ -765,7 +771,7 @@ class TaskValidateOffload(PluginTask):
             host_network = (
                 self.perf_pod_type == PodType.HOSTBACKED
                 and self.plugin.host_network_interfaces is not None
-                and self.perf_pod_name != task.EXTERNAL_PERF_SERVER
+                and not task.is_external_perf_server(self.perf_pod_name)
             )
             representors: dict[str, str] = {}
             if host_network:
@@ -788,7 +794,7 @@ class TaskValidateOffload(PluginTask):
             elif self.perf_pod_type == PodType.HOSTBACKED:
                 logger.info("The VF representor is: ovn-k8s-mp0")
                 msg = "Hostbacked pod"
-            elif self.perf_pod_name == task.EXTERNAL_PERF_SERVER:
+            elif task.is_external_perf_server(self.perf_pod_name):
                 logger.info("There is no VF on an external server")
                 msg = "External Iperf Server"
             else:

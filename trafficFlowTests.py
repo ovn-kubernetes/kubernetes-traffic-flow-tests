@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright The OVN-Kubernetes Contributors
 # SPDX-License-Identifier: Apache-2.0
 
+import concurrent.futures
 import dataclasses
 import json
 import logging
@@ -675,17 +676,17 @@ class TrafficFlowTests:
                     client.oc("delete services -l tft-tests", namespace=udn_ns)
 
             logger.info(
-                f"Cleaning external containers {task.EXTERNAL_PERF_SERVER} (if present)"
+                f"Cleaning external containers {task.EXTERNAL_PERF_SERVER}* (if present)"
             )
-            host.local.run(
-                f"podman rm --force {task.EXTERNAL_PERF_SERVER}",
+            r_names = host.local.run(
+                f"podman ps -a --filter name=^{task.EXTERNAL_PERF_SERVER} --format '{{{{.Names}}}}'",
                 log_level_fail=logging.DEBUG,
-                check_success=lambda r: (
-                    r.success
-                    or (r.returncode == 1 and "no container with name or ID" in r.err)
-                    or r.returncode == 127
-                ),
             )
+            for cname in r_names.out.split():
+                host.local.run(
+                    f"podman rm --force {cname}",
+                    log_level_fail=logging.DEBUG,
+                )
 
             logger.info("Cleaning EgressIP resources (if present)")
             client.oc(
@@ -817,6 +818,8 @@ class TrafficFlowTests:
         for sc_task in servers + clients:
             if not pre_provision:
                 sc_task.initialize()
+            elif connection.has_egress_ip and isinstance(sc_task, task.ClientTask):
+                sc_task.create_egressip()
             sc_task.start_setup(skip_pod_setup=pre_provision)
         for mon in monitors:
             mon.initialize()
@@ -874,11 +877,16 @@ class TrafficFlowTests:
 
                     if c_key not in seen_client_pods:
                         seen_client_pods.add(c_key)
-                        c.initialize()
+                        # EgressIP is an ephemeral per-test resource: skip it
+                        # during provisioning and let the serialized runtime
+                        # path handle creation/deletion between iterations.
+                        if connection.has_egress_ip:
+                            c.render_pod_file("Client Pod Yaml")
+                        else:
+                            c.initialize()
                         c.start_setup(provisioning=True)
 
     def _run_test_case(self, cfg_descr: ConfigDescriptor) -> list[TftResult]:
-        # TODO Allow for multiple connections / instances to run simultaneously
         tft_results: list[TftResult] = []
         for cfg_descr2 in cfg_descr.describe_all_connections():
             connection = cfg_descr2.get_connection()
@@ -887,36 +895,102 @@ class TrafficFlowTests:
             target_access_modes = tftbase.get_target_access_modes(
                 cfg_descr2.get_test_case().info.connection_mode
             )
-            # Each family gets its own settings and result, including reverse runs.
+            can_reverse = connection.test_type_handler.can_run_reverse(connection)
             for active_family in connection.ip_family.ip_families():
-                for instance_index in range(connection.instances):
-                    # The full runner gives each topology fresh plugin tasks and cleanup.
-                    for topology in connection.get_secondary_nad_topologies(
-                        cfg_descr2.get_test_case()
-                    ):
-                        for target_access_mode in target_access_modes:
-                            tft_results.append(
-                                self._run_test_case_instance(
-                                    cfg_descr2,
-                                    instance_index=instance_index,
-                                    target_access_mode=target_access_mode,
-                                    secondary_nad_topology=topology,
-                                    active_ip_family=active_family,
-                                )
+                for topology in connection.get_secondary_nad_topologies(
+                    cfg_descr2.get_test_case()
+                ):
+                    for target_access_mode in target_access_modes:
+                        tft_results.extend(
+                            self._run_instances(
+                                cfg_descr2,
+                                connection=connection,
+                                target_access_mode=target_access_mode,
+                                secondary_nad_topology=topology,
+                                active_ip_family=active_family,
+                                can_reverse=can_reverse,
                             )
-                            if connection.test_type_handler.can_run_reverse(connection):
-                                tft_results.append(
-                                    self._run_test_case_instance(
-                                        cfg_descr2,
-                                        instance_index=instance_index,
-                                        reverse=True,
-                                        target_access_mode=target_access_mode,
-                                        secondary_nad_topology=topology,
-                                        active_ip_family=active_family,
-                                    )
-                                )
-                        self._cleanup_previous_testspace(cfg_descr2)
+                        )
+                    self._cleanup_previous_testspace(cfg_descr2)
         return tft_results
+
+    def _run_instances(
+        self,
+        cfg_descr: ConfigDescriptor,
+        *,
+        connection: testConfig.ConfConnection,
+        target_access_mode: tftbase.TargetAccessMode,
+        secondary_nad_topology: str | None,
+        active_ip_family: tftbase.IpFamily,
+        can_reverse: bool,
+    ) -> list[TftResult]:
+        """Run all instances for a single (family, topology, access_mode) combination.
+
+        When instances > 1, each pod pair runs in its own thread.
+        Forward and reverse for the same instance run sequentially
+        since they share the same pods.
+        """
+        num_instances = connection.instances
+
+        def run_one_instance(instance_index: int) -> list[TftResult]:
+            results: list[TftResult] = []
+            results.append(
+                self._run_test_case_instance(
+                    cfg_descr,
+                    instance_index=instance_index,
+                    target_access_mode=target_access_mode,
+                    secondary_nad_topology=secondary_nad_topology,
+                    active_ip_family=active_ip_family,
+                )
+            )
+            if can_reverse:
+                results.append(
+                    self._run_test_case_instance(
+                        cfg_descr,
+                        instance_index=instance_index,
+                        reverse=True,
+                        target_access_mode=target_access_mode,
+                        secondary_nad_topology=secondary_nad_topology,
+                        active_ip_family=active_ip_family,
+                    )
+                )
+            return results
+
+        if num_instances <= 1:
+            return run_one_instance(0)
+
+        # Some configurations require sequential execution even with
+        # instances > 1:
+        #  - EgressIP CRs claim a single IP; concurrent creates cause
+        #    duplicate-assignment timeouts.
+        #  - A shared external server (TFT_EXTERNAL_SERVER) accepts one
+        #    iperf3 client at a time; parallel clients get "server busy."
+        serialize = connection.has_egress_ip or (
+            cfg_descr.get_test_case().info.connection_mode == ConnectionMode.EXTERNAL_IP
+            and tftbase.get_tft_external_server() is not None
+        )
+        if serialize:
+            all_results: list[TftResult] = []
+            for i in range(num_instances):
+                if connection.has_egress_ip:
+                    cfg_descr.tc.client_tenant.oc(
+                        "delete egressip -l tft-tests",
+                        namespace=None,
+                        may_fail=True,
+                    )
+                all_results.extend(run_one_instance(i))
+            return all_results
+
+        all_results = []
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=num_instances
+        ) as executor:
+            futures = [
+                executor.submit(run_one_instance, i) for i in range(num_instances)
+            ]
+            for future in concurrent.futures.as_completed(futures):
+                all_results.extend(future.result())
+        return all_results
 
     def _run_test_cases(self, cfg_descr: ConfigDescriptor) -> TftResults:
         tft_results_lst: list[TftResult] = []

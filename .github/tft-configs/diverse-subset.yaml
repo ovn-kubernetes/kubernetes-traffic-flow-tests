@@ -25,7 +25,7 @@ tft:
         type: "iperf-tcp"
         test_cases:
           - POD_TO_POD_DIFF_NODE
-        instances: 1
+        instances: 2
         reverse: false
         server:
           - name: "dpu-sim-host-worker"
