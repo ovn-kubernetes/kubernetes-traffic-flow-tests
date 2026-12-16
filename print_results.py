@@ -83,15 +83,23 @@ def print_plugin_output(
     role = plugin_output.plugin_metadata.plugin_role
     role_str = f" ({role})" if role else ""
     log(f"     plugin {plugin_output.plugin_metadata.plugin_name}{role_str}, {msg}")
-    if plugin_output.result.get("validation_mode") == "percentage":
+    results = plugin_output.result.get("representors", {"": plugin_output.result})
+    for representor, data in results.items():
+        if data.get("validation_mode") != "percentage":
+            continue
+        if representor:
+            log(f"       representor {representor}:")
+        indent = "         " if representor else "       "
         for direction in ("rx", "tx"):
-            percent = plugin_output.result.get(f"{direction}_software_percent")
+            percent = data.get(f"{direction}_software_percent")
             value = "N/A"
             if percent is not None:
-                software = plugin_output.result[f"{direction}_software_packets"]
-                total = plugin_output.result[f"{direction}_vport_packets"]
+                software = data[f"{direction}_software_packets"]
+                total = data[f"{direction}_vport_packets"]
                 value = f"{percent:.2f}% ({software} / {total} packets)"
-            log(f"       {direction.upper()} software packets / total packets: {value}")
+            log(
+                f"{indent}{direction.upper()} software packets / total packets: {value}"
+            )
 
 
 def print_tft_result(
