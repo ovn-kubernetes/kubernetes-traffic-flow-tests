@@ -818,6 +818,7 @@ class TaskValidateOffload(PluginTask):
             vport_commands = {rep: f"ethtool -S {shlex.quote(rep)}" for rep in commands}
             vport_starts = {}
             if self.plugin.validation_mode == "percentage":
+                # Start software counters first so their interval encloses vport's.
                 vport_starts = {
                     rep: (
                         starts[rep]
@@ -840,20 +841,25 @@ class TaskValidateOffload(PluginTask):
 
             if commands:
                 self.ts.event_client_finished.wait()
+            vport_ends = {}
+            if (
+                self.plugin.validation_mode == "percentage"
+                and stats_backend != "ethtool"
+            ):
+                # End vport counters first: later traffic must not dilute the ratio.
+                vport_ends = {
+                    rep: self._run_tools_exec(command, may_fail=True)
+                    for rep, command in vport_commands.items()
+                }
             ends = {
                 rep: self._run_tools_exec(command, may_fail=True)
                 for rep, command in commands.items()
             }
-            vport_ends = {}
-            if self.plugin.validation_mode == "percentage":
-                vport_ends = {
-                    rep: (
-                        ends[rep]
-                        if stats_backend == "ethtool"
-                        else self._run_tools_exec(command, may_fail=True)
-                    )
-                    for rep, command in vport_commands.items()
-                }
+            if (
+                self.plugin.validation_mode == "percentage"
+                and stats_backend == "ethtool"
+            ):
+                vport_ends = ends
             if bytes_cmd is not None:
                 sample = self._run_tools_exec(bytes_cmd, may_fail=True)
                 if sample.success:
