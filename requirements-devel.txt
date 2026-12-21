@@ -7,4 +7,3 @@ flake8
 mypy==2.1.0
 pytest
 types-PyYAML
-types-paramiko

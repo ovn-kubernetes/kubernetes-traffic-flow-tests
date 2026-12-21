@@ -4,5 +4,4 @@
 PyYAML
 jc
 jinja2
-paramiko
 https://raw.githubusercontent.com/thom311/ktoolbox/308fde79072ee662d89c15be7756b7069105622b/wheels/206.56545b4b5b95/ktoolbox-0.8.0-py3-none-any.whl
